@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Medikamente</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Medikamente">
+<meta name="theme-color" content="#1d3557">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1726);--ink:light-dark(#14213d,#eef2f8);--mute:light-dark(#5b6680,#9aa6bd);--band:light-dark(#1d3557,#16294a);--acc:#ff6b4a;--card:light-dark(#f3f5f9,#18243a);--line:light-dark(#e2e6ee,#24324d);--ok:light-dark(#1d3557,#8fb3ff);--good:#2e9e6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 18px 26px}
+header .w,main{max-width:560px;margin:0 auto}
+header h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:800}
+header p{margin:0;opacity:.8}
+#next{margin-top:18px;background:rgba(255,255,255,.1);border-radius:18px;padding:16px 18px;display:flex;gap:14px;align-items:center}
+#next .t{font-size:40px;font-weight:800;line-height:1}
+#next .n{font-weight:600}
+#next .s{font-size:14px;opacity:.85}
+#days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:18px;padding-bottom:4px}
+#days button{flex:none;scroll-snap-align:start;width:56px;background:rgba(255,255,255,.08);color:#fff;padding:8px 0;line-height:1.2}
+#days button b{display:block;font-size:20px}
+#days button[aria-pressed=true]{background:#fff;color:var(--band)}
+#days button i{display:block;width:6px;height:6px;border-radius:3px;margin:4px auto 0;background:transparent}
+#days button i.on{background:var(--acc)}
+main{padding:18px 16px calc(env(safe-area-inset-bottom) + 120px)}
+.slot{margin-bottom:22px}
+.slot h2{font-size:15px;color:var(--mute);margin:0 0 8px;font-weight:600;display:flex;justify-content:space-between}
+.it{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px 12px 12px 16px;margin-bottom:8px}
+.it .x{flex:1}
+.it .x b{display:block;font-weight:600}
+.it .x span{font-size:14px;color:var(--mute)}
+.tick{width:48px;height:48px;border-radius:24px;border:2px solid var(--line);background:var(--bg);flex:none;font-size:22px;line-height:1}
+.it.done .tick{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.it.done .x b{text-decoration:line-through;opacity:.6}
+.it.late:not(.done){box-shadow:inset 4px 0 0 var(--acc)}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+.pl{font-size:20px;margin:26px 0 10px;color:var(--ink)}
+section>h2.big{font-size:22px;margin:34px 0 10px}
+.m{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.m .x{flex:1}.m .x span{display:block;font-size:14px;color:var(--mute)}
+.m button{background:var(--card);padding:0 14px}
+.warn{color:var(--acc)!important}
+.okc{color:var(--good)!important}
+#add{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 22px);background:var(--acc);color:#fff;font-weight:800;padding:0 22px;height:56px;border-radius:28px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#al .a{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+#al .a .x{flex:1}#al .a span{display:block;font-size:14px;color:var(--mute)}
+#al .a button{background:var(--bg);padding:0 14px}
+.sbtn{background:var(--card);padding:0 16px}
+.box{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.box p{margin:0 0 10px}
+.box .row2{display:flex;gap:8px;flex-wrap:wrap}
+.box .sbtn{background:var(--bg)}
+.box .pri,.act .pri{background:var(--band);color:#fff;font-weight:600;padding:0 18px}
+.small{font-size:13px;color:var(--mute)}
+#welcome{display:none}
+dialog{border:0;border-radius:22px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,40,.5)}
+form{padding:20px}
+form h3{margin:0 0 14px;font-size:22px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);min-height:44px}
+textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
+.box input,.box textarea{background:var(--bg)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.act{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.act button{padding:0 18px;background:var(--card)}
+.act .pri{margin-left:auto}
+.act .del{color:var(--acc)}
+#times{display:flex;flex-wrap:wrap;gap:6px}
+#times input{width:auto;flex:1 1 110px}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1 id="title">Medikamente</h1>
+<p id="sub">Heute</p>
+<div id="next"><div class="t" id="nt">–</div><div><div class="n" id="nn">Lädt …</div><div class="s" id="ns"></div></div></div>
+<div id="days" aria-label="Tag wählen"></div>
+</div></header>
+
+<main>
+<section id="welcome">
+<h2 class="big">Willkommen</h2>
+<div class="box"><p>Noch keine Daten auf diesem Gerät. Füge hier den Daten-Code ein, den du bekommen hast, oder lege unten selbst Medikamente an.</p>
+<textarea id="wcode" aria-label="Daten-Code" placeholder="Daten-Code einfügen"></textarea>
+<div class="row2" style="margin-top:8px"><button class="pri" id="wimp">Übernehmen</button></div></div>
+</section>
+<div id="list"></div>
+<section><h2 class="big">Termine</h2><div id="al"></div><button id="aa" class="sbtn">+ Termin</button></section>
+<section id="meds"><h2 class="big">Alle Medikamente</h2><div id="ml"></div></section>
+
+<section id="rem"><h2 class="big">Erinnerungen</h2>
+<div class="box" id="r1"></div>
+<div class="box" id="r2"></div>
+</section>
+
+<section><h2 class="big">Daten</h2>
+<div class="box"><p class="small">Deine Einträge sind nur auf diesem Gerät gespeichert. Mit dem Daten-Code kannst du sie sichern oder auf ein anderes Gerät übertragen.</p>
+<div class="row2"><button class="sbtn" id="dexp">Daten-Code kopieren</button><button class="sbtn" id="dimp">Daten-Code einfügen</button></div></div>
+</section>
+</main>
+<button id="add">+ Medikament</button>
+
+<dialog id="dlg"><form id="f">
+<h3 id="ft">Medikament</h3>
+<label for="fg">Plan</label><select id="fg"></select>
+<label for="fn">Name</label><input id="fn" required>
+<label for="fd">Menge / Hinweis</label><input id="fd" placeholder="z. B. 20 Tropfen in Wasser">
+<label>Uhrzeiten</label><div id="times"></div>
+<button type="button" id="at" class="sbtn" style="margin-top:6px">+ Uhrzeit</button>
+<label for="fr">Rhythmus</label>
+<select id="fr"><option value="daily">Jeden Tag</option><option value="interval">Alle X Tage</option><option value="none">Noch nicht festgelegt</option></select>
+<div class="row" id="ivr">
+<div><label for="fe">Alle … Tage</label><input id="fe" type="number" min="1" value="4"></div>
+<div><label for="fc">Anzahl (leer = endlos)</label><input id="fc" type="number" min="1"></div>
+</div>
+<div class="row">
+<div><label for="fs">Beginn</label><input id="fs" type="date"></div>
+<div><label for="fu">Ende (optional)</label><input id="fu" type="date"></div>
+</div>
+<label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:16px"><input type="checkbox" id="fp" style="width:24px;min-height:24px"> Noch nicht begonnen (pausiert)</label>
+<div class="act"><button type="button" class="del" id="fx">Löschen</button><button type="button" id="fk">Abbrechen</button><button class="pri">Speichern</button></div>
+</form></dialog>
+
+<dialog id="adl"><form id="af">
+<h3>Termin</h3>
+<label for="ag">Bei</label><select id="ag"></select>
+<label for="ak">Art</label><select id="ak"><option>Kontrolle</option><option>Medikamentengabe</option><option>Kontrolle und Medikamentengabe</option></select>
+<div class="row"><div><label for="adt">Datum</label><input id="adt" type="date" required></div><div><label for="atm">Uhrzeit (optional)</label><input id="atm" type="time"></div></div>
+<label for="an">Notiz</label><input id="an" placeholder="z. B. Ampullen mitbringen">
+<div class="act"><button type="button" class="del" id="ax">Löschen</button><button type="button" id="ac">Abbrechen</button><button class="pri">Speichern</button></div>
+</form></dialog>
+
+<dialog id="cdl"><form id="cf">
+<h3>Daten-Code einfügen</h3>
+<p class="small">Achtung: Das ersetzt alle Einträge auf diesem Gerät.</p>
+<textarea id="ccode" aria-label="Daten-Code"></textarea>
+<div class="act"><button type="button" id="cc">Abbrechen</button><button class="pri">Übernehmen</button></div>
+</form></dialog>
+
+<script type="module">
+import { CONFIG } from './config.js';
+import { seal } from './crypt.js';
+import { due, dayDiff, key } from './schedule.js';
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const DEF_PLANS=[['a','Plan 1'],['b','Plan 2'],['other','Sonstige']];
+const LS='medplan-v1', LSS='medplan-sync-v1';
+
+let S={title:'Medikamente',plans:DEF_PLANS,doctors:{},meds:[],appts:[],logs:{}};
+let sel=ds(new Date()),editing=null,aEd=null;
+let sync={token:'',sub:null,lastOk:null,lastErr:null,sha:null};
+
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S={...S,...d}}catch(e){}
+  try{sync={...sync,...JSON.parse(localStorage.getItem(LSS)||'{}')}}catch(e){}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){};schedulePush()};
+const saveSync=()=>{try{localStorage.setItem(LSS,JSON.stringify(sync))}catch(e){}};
+const plans=()=>S.plans?.length?S.plans:DEF_PLANS;
+const planOf=m=>m.plan||plans()[0][0];
+const docs=()=>Object.keys(S.doctors||{}).length?S.doctors:Object.fromEntries(plans().filter(p=>p[0]!=='other'));
+const taken=(day,k)=>!!S.logs[day]?.[k];
+const sortMeds=()=>S.meds.sort((a,b)=>(a.times?.[0]||'99')<(b.times?.[0]||'99')?-1:1);
+
+function doseNo(m,day){if(m.rule!=='interval'||!m.start)return'';const n=dayDiff(m.start,day)/(m.every||1)+1;return m.count?` · ${n}. von ${m.count}`:` · ${n}. Dosis`}
+function desc(m){
+  if(m.paused)return'Noch nicht begonnen'+(m.times?.length?' · geplant '+m.times.join(' und ')+' Uhr':'');
+  if(m.rule==='none'||!m.times?.length)return'Einnahme noch nicht festgelegt';
+  const t=m.times.join(', ')+' Uhr';
+  if(m.rule==='daily')return'Täglich '+t+(m.end?' bis '+pd(m.end).toLocaleDateString('de-DE'):'');
+  return`Alle ${m.every} Tage ${t}`+(m.count?`, ${m.count}×`:'')+(m.start?' ab '+pd(m.start).toLocaleDateString('de-DE'):'');
+}
+const fmt=m=>m<60?m+' Min.':m<1440?Math.floor(m/60)+' Std. '+(m%60?m%60+' Min.':''):Math.floor(m/1440)+' Tag'+(m>=2880?'en':'');
+
+function renderDays(){
+  const t=new Date();t.setDate(t.getDate()-1);let h='';
+  for(let i=0;i<14;i++){const d=new Date(t);d.setDate(t.getDate()+i);const s=ds(d);
+    const has=S.meds.some(m=>due(m,s));
+    h+=`<button aria-pressed="${s===sel}" data-d="${s}">${WD[d.getDay()]}<b>${d.getDate()}</b><i class="${has?'on':''}"></i></button>`}
+  $('days').innerHTML=h;
+}
+function render(){
+  document.title=S.title||'Medikamente';$('title').textContent=S.title||'Medikamente';
+  document.querySelector('meta[name=apple-mobile-web-app-title]').content=S.title||'Medikamente';
+  $('welcome').style.display=S.meds.length||S.appts.length?'none':'block';
+  renderDays();
+  const today=ds(new Date()),now=new Date(),nowT=pad(now.getHours())+':'+pad(now.getMinutes());
+  $('sub').textContent=(sel===today?'Heute, ':'')+pd(sel).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  const anyDue=S.meds.some(m=>due(m,sel));
+  $('list').innerHTML=anyDue?plans().map(([pk,pt])=>{
+    const slots={};
+    S.meds.forEach(m=>{if(planOf(m)===pk&&due(m,sel))m.times.forEach(t=>(slots[t]??=[]).push(m))});
+    const ts=Object.keys(slots).sort();
+    return ts.length?`<h2 class="pl">${esc(pt)}</h2>`+ts.map(t=>{
+      const its=slots[t];const done=its.filter(m=>taken(sel,key(m,t))).length;
+      return`<div class="slot"><h2><span>${esc(t)} Uhr</span><span>${done}/${its.length}</span></h2>`+its.map(m=>{
+        const k=key(m,t),dn=taken(sel,k),late=(sel<today)||(sel===today&&t<nowT);
+        return`<div class="it ${dn?'done':''} ${late?'late':''}"><div class="x"><b>${esc(m.name)}</b><span>${esc(m.dose||'')}${esc(doseNo(m,sel))}</span></div><button class="tick" data-k="${esc(k)}" aria-label="${esc(m.name)} ${dn?'nicht ':''}eingenommen">${dn?'✓':''}</button></div>`}).join('')+'</div>'}).join(''):''}).join('')
+    :`<div class="empty">${S.meds.length?'An diesem Tag ist nichts fällig.':'Noch keine Medikamente angelegt.'}</div>`;
+  $('ml').innerHTML=S.meds.length?plans().map(([pk,pt])=>{const l=S.meds.filter(m=>planOf(m)===pk);return l.length?`<h3 class="pl">${esc(pt)}</h3>`+l.map(m=>`<div class="m"><div class="x"><b>${esc(m.name)}</b>${m.dose?`<span>${esc(m.dose)}</span>`:''}<span class="${m.paused?'':m.rule==='none'||!m.times?.length?'warn':''}">${esc(desc(m))}</span></div>${m.paused?`<button data-go="${esc(m.id)}">Starten</button>`:''}<button data-e="${esc(m.id)}">Ändern</button></div>`).join(''):''}).join(''):'<p class="empty">Tippe auf „+ Medikament“.</p>';
+  const D=docs();
+  $('al').innerHTML=Object.keys(D).map(pk=>{
+    const list=S.appts.filter(a=>a.plan===pk).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1);
+    const nx=list.find(a=>a.date>=today);
+    return`<div class="a"><div class="x"><b>${esc(D[pk])}</b>${nx?`<span>${esc(pd(nx.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long',year:'numeric'}))}${nx.time?' · '+esc(nx.time)+' Uhr':''}</span><span>${esc(nx.kind)}${nx.note?' · '+esc(nx.note):''}</span>`:'<span class="warn">Kein Termin eingetragen</span>'}</div>${nx?`<button data-a="${esc(nx.id)}">Ändern</button>`:''}</div>`}).join('');
+  renderNext();renderRem();
+}
+function renderNext(){
+  const now=new Date();let best=null;
+  for(let i=0;i<60&&!best;i++){const d=new Date(now);d.setDate(now.getDate()+i);const s=ds(d);
+    const c=[];S.meds.forEach(m=>{if(due(m,s))m.times.forEach(t=>{if(!taken(s,key(m,t)))c.push({s,t,m})})});
+    c.sort((a,b)=>a.t<b.t?-1:1);if(c.length)best=c[0]}
+  if(!best){$('nt').textContent='✓';$('nn').textContent=S.meds.length?'Alles erledigt':'Noch nichts geplant';$('ns').textContent='';$('next').style.boxShadow='none';return}
+  const at=pd(best.s);const[h,mi]=best.t.split(':');at.setHours(+h,+mi);
+  const all=S.meds.filter(m=>due(m,best.s)&&m.times.includes(best.t)&&!taken(best.s,key(m,best.t)));
+  $('nt').textContent=best.t;$('nn').textContent=all.map(m=>m.name).join(', ');
+  const diff=Math.round((at-now)/6e4);
+  $('ns').textContent=diff<0?'Überfällig seit '+fmt(-diff):'Fällig in '+fmt(diff)+(best.s!==ds(now)?' · '+at.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'}):'');
+  $('next').style.boxShadow=diff<0?'inset 5px 0 0 var(--acc)':'none';
+}
+
+/* ---------- Erinnerungen (Push) ---------- */
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const tokenUrl=()=>`https://github.com/settings/personal-access-tokens/new?name=Medikamente-App&description=${encodeURIComponent('Damit die Medikamente-App ihre Erinnerungen speichern kann')}&target_name=${encodeURIComponent(CONFIG.owner)}&expires_in=none&contents=write&actions=write`;
+
+function renderRem(){
+  let a='';
+  const perm='Notification' in window?Notification.permission:'unsupported';
+  if(ios&&!standalone()) a=`<p><b>Schritt 1:</b> Lege die App erst auf den Home-Bildschirm: unten auf <b>Teilen</b> tippen, dann <b>Zum Home-Bildschirm</b>. Öffne sie danach über das neue Symbol. Nur dort kann sie Mitteilungen schicken.</p>`;
+  else if(!pushOK()) a=`<p class="warn">Dieser Browser kann keine Mitteilungen empfangen.</p>`;
+  else if(sync.sub&&perm==='granted') a=`<p class="okc"><b>✓ Mitteilungen sind eingeschaltet.</b></p><div class="row2"><button class="sbtn" id="poff">Ausschalten</button></div>`;
+  else if(perm==='denied') a=`<p class="warn">Mitteilungen sind blockiert. Erlaube sie in den iPhone-Einstellungen unter <b>Mitteilungen</b> → <b>${esc(S.title||'Medikamente')}</b>.</p>`;
+  else a=`<p><b>Schritt 1:</b> Erlaube der App, dir Mitteilungen zu schicken.</p><div class="row2"><button class="pri" id="pon">Mitteilungen erlauben</button></div>`;
+  $('r1').innerHTML=a;
+  let b;
+  if(!sync.token) b=`<p><b>Schritt 2:</b> Damit der Erinnerungsdienst weiß, wann er dich erinnern soll, braucht die App einmalig einen GitHub-Schlüssel.</p>
+<p class="small">Tippe auf <b>Schlüssel erstellen</b>, melde dich bei GitHub an, wähle bei <b>Repository access</b> „Only select repositories“ → <b>${esc(CONFIG.repo)}</b> und tippe unten auf <b>Generate token</b>. Kopiere den Schlüssel (beginnt mit <code>github_pat_</code>) und füge ihn hier ein.</p>
+<div class="row2"><a class="sbtn" style="display:inline-flex;align-items:center;min-height:44px;border-radius:12px;text-decoration:none;color:inherit" href="${esc(tokenUrl())}" target="_blank" rel="noopener">Schlüssel erstellen</a></div>
+<input id="tok" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"><div class="row2" style="margin-top:8px"><button class="pri" id="tsave">Speichern</button></div>`;
+  else {
+    const st=sync.lastErr?`<span class="warn">Letzter Abgleich fehlgeschlagen: ${esc(sync.lastErr)}</span>`:sync.lastOk?`<span class="okc">✓ Erinnerungsplan abgeglichen, ${esc(new Date(sync.lastOk).toLocaleString('de-DE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))} Uhr</span>`:'Noch nicht abgeglichen.';
+    b=`<p>${st}</p><p class="small">Der Erinnerungsdienst prüft alle 15 Minuten, was fällig ist. Mitteilungen können darum bis zu etwa 20 Minuten später ankommen. Abgehakte Einnahmen werden nicht mehr gemeldet.</p>
+<div class="row2"><button class="sbtn" id="snow">Jetzt abgleichen</button>${sync.sub?'<button class="sbtn" id="test">Test-Mitteilung</button>':''}<button class="sbtn" id="tdel">Schlüssel entfernen</button></div>`;
+  }
+  $('r2').innerHTML=b;
+}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function enablePush(){
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){renderRem();return}
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CONFIG.vapidPublicKey)});
+    sync.sub=sub.toJSON();saveSync();renderRem();pushNow();
+  }catch(e){alert('Mitteilungen konnten nicht eingeschaltet werden: '+e.message)}
+}
+async function disablePush(){
+  try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}
+  sync.sub=null;saveSync();renderRem();pushNow();
+}
+
+const api=(path,opt={})=>fetch(`https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/${path}`,{...opt,headers:{Authorization:'Bearer '+sync.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});
+const recentLogs=()=>{const out={},d=new Date();for(let i=-1;i<3;i++){const x=new Date(d);x.setDate(d.getDate()-i);const s=ds(x);if(S.logs[s])out[s]=S.logs[s]}return out};
+let pushTimer=null,pushing=false,again=false;
+function schedulePush(){if(!sync.token)return;clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,2500)}
+async function pushNow(){
+  if(!sync.token)return;
+  if(pushing){again=true;return}
+  pushing=true;
+  try{
+    const payload={v:1,updated:new Date().toISOString(),tz:'Europe/Berlin',title:S.title,plans:plans(),doctors:docs(),sub:sync.sub,meds:S.meds,appts:S.appts,logs:recentLogs()};
+    const content=await seal(CONFIG.encryptionKey,payload);
+    const path=`contents/reminders.enc`;
+    const put=async sha=>api(path,{method:'PUT',body:JSON.stringify({message:'Erinnerungsplan aktualisiert',content:btoa(content),branch:CONFIG.dataBranch,...(sha?{sha}:{})})});
+    let r=await put(sync.sha);
+    if(r.status===409||r.status===422||(r.status===200&&false)){
+      const g=await api(`${path}?ref=${CONFIG.dataBranch}`);sync.sha=g.ok?(await g.json()).sha:null;r=await put(sync.sha);
+    }
+    if(!r.ok){const t=await r.json().catch(()=>({}));throw new Error(r.status===401?'Schlüssel ungültig oder abgelaufen':r.status===404||r.status===403?'Kein Zugriff, prüfe die Rechte des Schlüssels':(t.message||('Fehler '+r.status)))}
+    sync.sha=(await r.json()).content.sha;sync.lastOk=Date.now();sync.lastErr=null;
+  }catch(e){sync.lastErr=e.message==='Failed to fetch'?'keine Internetverbindung':e.message}
+  saveSync();pushing=false;renderRem();
+  if(again){again=false;pushNow()}
+}
+async function sendTest(){
+  await pushNow();
+  const r=await api('actions/workflows/remind.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs:{mode:'test'}})});
+  alert(r.ok?'Test gestartet. Die Mitteilung kommt in etwa 1 bis 2 Minuten.':'Test konnte nicht gestartet werden (Fehler '+r.status+'). Prüfe, ob der Schlüssel das Recht „Actions: Read and write“ hat.');
+}
+
+/* ---------- Daten-Code ---------- */
+const toCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,...S}))));
+function fromCode(c){
+  const d=JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s+/g,'')))));
+  if(!Array.isArray(d.meds))throw new Error('Ungültiger Code');
+  S={title:d.title||'Medikamente',plans:d.plans||DEF_PLANS,doctors:d.doctors||{},meds:d.meds,appts:d.appts||[],logs:d.logs||{}};
+  sortMeds();save();render();
+}
+
+/* ---------- Bearbeiten ---------- */
+function putMed(m){const i=S.meds.findIndex(x=>x.id===m.id);if(i<0)S.meds.push(m);else S.meds[i]=m;sortMeds();save();render()}
+function timeRow(v){const i=document.createElement('input');i.type='time';i.value=v||'08:00';i.setAttribute('aria-label','Uhrzeit');$('times').append(i)}
+function openEd(m){
+  editing=m?.id||null;
+  $('fg').innerHTML=plans().map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('');
+  $('ft').textContent=m?'Medikament ändern':'Neues Medikament';
+  $('fn').value=m?.name||'';$('fd').value=m?.dose||'';
+  $('times').innerHTML='';(m?.times?.length?m.times:['08:00']).forEach(timeRow);
+  $('fr').value=m?.rule||'daily';$('fe').value=m?.every||4;$('fc').value=m?.count||'';
+  $('fs').value=m?.start||ds(new Date());$('fu').value=m?.end||'';
+  $('fp').checked=!!m?.paused;$('fg').value=m?planOf(m):plans()[0][0];
+  $('fx').style.display=m?'':'none';syncR();$('dlg').showModal();
+}
+const syncR=()=>{$('ivr').style.display=$('fr').value==='interval'?'grid':'none'};
+$('fr').onchange=syncR;
+$('at').onclick=()=>timeRow('12:00');
+$('fk').onclick=()=>$('dlg').close();
+$('fx').onclick=()=>{if(editing&&confirm('Dieses Medikament löschen?')){S.meds=S.meds.filter(m=>m.id!==editing);save();render()}$('dlg').close()};
+$('f').onsubmit=e=>{e.preventDefault();
+  const times=[...new Set([...$('times').querySelectorAll('input')].map(i=>i.value).filter(Boolean))].sort();
+  putMed({id:editing||('m'+Date.now().toString(36)),name:$('fn').value.trim(),dose:$('fd').value.trim(),times,rule:$('fr').value,every:+$('fe').value||1,count:+$('fc').value||null,start:$('fs').value||null,end:$('fu').value||null,paused:$('fp').checked,plan:$('fg').value});
+  $('dlg').close();
+};
+$('add').onclick=()=>openEd(null);
+function openA(a){aEd=a?.id||null;const D=docs();$('ag').innerHTML=Object.entries(D).map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('');
+  $('ag').value=a?.plan||Object.keys(D)[0];$('ak').value=a?.kind||'Kontrolle';$('adt').value=a?.date||ds(new Date());$('atm').value=a?.time||'';$('an').value=a?.note||'';$('ax').style.display=a?'':'none';$('adl').showModal()}
+$('aa').onclick=()=>openA(null);
+$('ac').onclick=()=>$('adl').close();
+$('ax').onclick=()=>{if(aEd){S.appts=S.appts.filter(a=>a.id!==aEd);save();render()}$('adl').close()};
+$('af').onsubmit=e=>{e.preventDefault();const a={id:aEd||('a'+Date.now().toString(36)),plan:$('ag').value,kind:$('ak').value,date:$('adt').value,time:$('atm').value||null,note:$('an').value.trim()};
+  const i=S.appts.findIndex(x=>x.id===a.id);if(i<0)S.appts.push(a);else S.appts[i]=a;save();render();$('adl').close()};
+$('wimp').onclick=()=>{try{fromCode($('wcode').value)}catch(e){alert('Der Code ist ungültig oder unvollständig.')}};
+$('dimp').onclick=()=>{$('ccode').value='';$('cdl').showModal()};
+$('cc').onclick=()=>$('cdl').close();
+$('cf').onsubmit=e=>{e.preventDefault();try{fromCode($('ccode').value);$('cdl').close()}catch(x){alert('Der Code ist ungültig oder unvollständig.')}};
+$('dexp').onclick=async()=>{const c=toCode();try{await navigator.clipboard.writeText(c);alert('Daten-Code kopiert.')}catch(e){prompt('Daten-Code:',c)}};
+
+document.addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id==='pon')return enablePush();
+  if(id==='poff')return disablePush();
+  if(id==='tsave'){const v=$('tok').value.trim();if(!/^(github_pat_|ghp_)/.test(v)){alert('Das sieht nicht wie ein GitHub-Schlüssel aus. Er beginnt mit github_pat_.');return}sync.token=v;sync.sha=null;saveSync();renderRem();pushNow();return}
+  if(id==='tdel'){if(confirm('Schlüssel entfernen? Dann bekommt der Erinnerungsdienst keine Änderungen mehr.')){sync.token='';saveSync();renderRem()}return}
+  if(id==='snow')return pushNow();
+  if(id==='test')return sendTest();
+  const d=e.target.closest('[data-d]');if(d){sel=d.dataset.d;render();return}
+  const t=e.target.closest('[data-k]');if(t){const k=t.dataset.k;S.logs[sel]={...(S.logs[sel]||{}),[k]:!taken(sel,k)};save();render();return}
+  const go=e.target.closest('[data-go]');if(go){const m=S.meds.find(x=>x.id===go.dataset.go);if(m)putMed({...m,paused:false,start:ds(new Date())});return}
+  const ap=e.target.closest('[data-a]');if(ap){openA(S.appts.find(a=>a.id===ap.dataset.a));return}
+  const ed=e.target.closest('[data-e]');if(ed)openEd(S.meds.find(m=>m.id===ed.dataset.e));
+});
+
+load();
+// Daten-Code im Link (#import=…) übernehmen, wenn das Gerät noch leer ist
+if(location.hash.startsWith('#import=')){const c=location.hash.slice(8);history.replaceState(null,'',location.pathname);
+  if(!S.meds.length&&!S.appts.length){try{fromCode(decodeURIComponent(c))}catch(e){}}}
+render();
+setInterval(renderNext,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(sel<ds(new Date()))sel=ds(new Date());render()}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(async reg=>{
+  // Abo prüfen: Wenn iOS es erneuert hat, neues Abo übernehmen
+  try{const s=await reg.pushManager?.getSubscription();if(s&&JSON.stringify(s.toJSON())!==JSON.stringify(sync.sub)){sync.sub=s.toJSON();saveSync();renderRem();pushNow()}}catch(e){}
+});
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='refresh')render()});
+</script>
+</body>
+</html>

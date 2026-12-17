@@ -1,0 +1,54 @@
+name: Erinnerungen
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'cron oder test'
+        default: 'cron'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: remind
+  cancel-in-progress: false
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev
+      - name: Mitteilungen senden
+        run: node scripts/remind.mjs
+        env:
+          MODE: ${{ inputs.mode || 'cron' }}
+          DATA_DIR: data
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          ENC_PRIVATE_KEY: ${{ secrets.ENC_PRIVATE_KEY }}
+      - name: Zustand speichern
+        if: always()
+        working-directory: data
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          if [ -n "$(git status --porcelain state.json)" ]; then
+            git add state.json
+            git commit -m "Erinnerungen verschickt"
+            for i in 1 2 3; do git pull --rebase -q origin data && git push -q origin HEAD:data && break; sleep 3; done
+          fi
+      - name: Zeitplan aktiv halten
+        if: always()
+        run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/remind.yml/enable || true
+        env:
+          GH_TOKEN: ${{ github.token }}
