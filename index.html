@@ -9,109 +9,170 @@
 <link rel="icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Medikamente">
-<meta name="theme-color" content="#1d3557">
+<meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161c" media="(prefers-color-scheme: dark)">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1726);--ink:light-dark(#14213d,#eef2f8);--mute:light-dark(#5b6680,#9aa6bd);--band:light-dark(#1d3557,#16294a);--acc:#ff6b4a;--card:light-dark(#f3f5f9,#18243a);--line:light-dark(#e2e6ee,#24324d);--ok:light-dark(#1d3557,#8fb3ff);--good:#2e9e6a}
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f1ea,#14161c);--surface:light-dark(#ffffff,#1e2129);--ink:light-dark(#2a2420,#f1ede7);--mute:light-dark(#8a7f74,#9a958e);
+--line:light-dark(#ece4d9,#2b2f39);--acc:#e8775a;--accs:light-dark(#fbe6df,#3a2620);--good:#3fa776;--goods:light-dark(#e3f4ea,#17301f);--gold:#e0a93b;
+--r:22px;--shadow:0 1px 2px rgba(60,40,20,.06),0 6px 20px rgba(60,40,20,.06)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:12px;border:0}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 18px 26px}
-header .w,main{max-width:560px;margin:0 auto}
-header h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:800}
-header p{margin:0;opacity:.8}
-#next{margin-top:18px;background:rgba(255,255,255,.1);border-radius:18px;padding:16px 18px;display:flex;gap:14px;align-items:center}
-#next .t{font-size:40px;font-weight:800;line-height:1}
-#next .n{font-weight:600}
-#next .s{font-size:14px;opacity:.85}
-#days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:18px;padding-bottom:4px}
-#days button{flex:none;scroll-snap-align:start;width:56px;background:rgba(255,255,255,.08);color:#fff;padding:8px 0;line-height:1.2}
-#days button b{display:block;font-size:20px}
-#days button[aria-pressed=true]{background:#fff;color:var(--band)}
-#days button i{display:block;width:6px;height:6px;border-radius:3px;margin:4px auto 0;background:transparent}
-#days button i.on{background:var(--acc)}
-main{padding:18px 16px calc(env(safe-area-inset-bottom) + 120px)}
-.slot{margin-bottom:22px}
-.slot h2{font-size:15px;color:var(--mute);margin:0 0 8px;font-weight:600;display:flex;justify-content:space-between}
-.it{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px 12px 12px 16px;margin-bottom:8px}
-.it .x{flex:1}
-.it .x b{display:block;font-weight:600}
-.it .x span{font-size:14px;color:var(--mute)}
-.tick{width:48px;height:48px;border-radius:24px;border:2px solid var(--line);background:var(--bg);flex:none;font-size:22px;line-height:1}
-.it.done .tick{background:var(--ok);border-color:var(--ok);color:var(--bg)}
-.it.done .x b{text-decoration:line-through;opacity:.6}
-.it.late:not(.done){box-shadow:inset 4px 0 0 var(--acc)}
-.empty{color:var(--mute);text-align:center;padding:30px 10px}
-.pl{font-size:20px;margin:26px 0 10px;color:var(--ink)}
-section>h2.big{font-size:22px;margin:34px 0 10px}
-.m{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.m .x{flex:1}.m .x span{display:block;font-size:14px;color:var(--mute)}
-.m button{background:var(--card);padding:0 14px}
-.warn{color:var(--acc)!important}
-.okc{color:var(--good)!important}
-#add{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 22px);background:var(--acc);color:#fff;font-weight:800;padding:0 22px;height:56px;border-radius:28px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
-#al .a{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px}
-#al .a .x{flex:1}#al .a span{display:block;font-size:14px;color:var(--mute)}
-#al .a button{background:var(--bg);padding:0 14px}
-.sbtn{background:var(--card);padding:0 16px}
-.box{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 110px)}
+.view[hidden]{display:none}
+h1{font-size:32px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em}
+h2.sec{font-size:15px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:30px 4px 10px}
+
+/* Kopf mit Fortschritt */
+.hero{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.hero .t{flex:1}
+.hero .d{color:var(--mute);font-size:16px;margin-top:4px}
+.ring{width:74px;height:74px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .bgc{stroke:var(--line)}
+.ring .fg{stroke:var(--good);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;font-weight:800}
+
+/* Bibelvers */
+.verse{background:var(--surface);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.verse:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--gold)}
+.verse p{margin:0;font-family:"New York",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45}
+.verse small{display:block;margin-top:8px;color:var(--mute);font-size:14px}
+
+/* Medikamente heute */
+.group{margin-top:6px}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 10px}
+.ghead b{font-size:20px;font-weight:800}
+.ghead span{color:var(--mute);font-size:15px}
+.card{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--surface);border-radius:var(--r);padding:16px 18px;margin-bottom:10px;box-shadow:var(--shadow);min-height:76px;transition:background .3s,transform .15s}
+.card:active{transform:scale(.97)}
+.card .chk{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;transition:background .25s,border-color .25s}
+.card .chk svg{width:24px;height:24px;stroke:#fff;stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30}
+.card .txt{flex:1}
+.card .txt b{display:block;font-size:19px;font-weight:700;line-height:1.25}
+.card .txt small{display:block;color:var(--mute);font-size:15px;margin-top:2px}
+.card.done{background:var(--goods)}
+.card.done .chk{background:var(--good);border-color:var(--good)}
+.card.done .chk svg{stroke-dashoffset:0}
+.card.done .txt b{opacity:.55}
+.card.pop .chk{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.card.pop .chk svg{transition:stroke-dashoffset .35s .08s ease-out}
+.card.due:not(.done) .chk{border-color:var(--acc)}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.allok{background:var(--goods);border-radius:var(--r);padding:22px;text-align:center;margin-top:18px}
+.allok .big{font-size:44px;line-height:1}
+.allok b{display:block;font-size:22px;margin-top:8px}
+.allok span{color:var(--mute)}
+.allok.show{animation:rise .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rise{0%{transform:translateY(16px) scale(.96);opacity:0}100%{transform:none;opacity:1}}
+.nothing{background:var(--surface);border-radius:var(--r);padding:22px;text-align:center;color:var(--mute);box-shadow:var(--shadow);margin-top:18px}
+
+/* Termine */
+.appt{display:flex;gap:14px;align-items:center;background:var(--surface);border-radius:var(--r);padding:14px 18px;margin-bottom:10px;box-shadow:var(--shadow)}
+.cal{width:52px;flex:none;text-align:center;border-radius:14px;background:var(--accs);color:var(--acc);padding:6px 0;line-height:1.1}
+.cal b{display:block;font-size:22px}
+.cal span{font-size:12px;font-weight:700;text-transform:uppercase}
+.appt .x{flex:1}.appt .x b{display:block}.appt .x small{display:block;color:var(--mute);font-size:15px}
+.appt .soon{color:var(--acc);font-weight:700}
+
+/* Verwalten */
+.box{background:var(--surface);border-radius:var(--r);padding:16px 18px;margin-bottom:10px;box-shadow:var(--shadow)}
 .box p{margin:0 0 10px}
-.box .row2{display:flex;gap:8px;flex-wrap:wrap}
-.box .sbtn{background:var(--bg)}
-.box .pri,.act .pri{background:var(--band);color:#fff;font-weight:600;padding:0 18px}
-.small{font-size:13px;color:var(--mute)}
-#welcome{display:none}
-dialog{border:0;border-radius:22px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgba(10,20,40,.5)}
+.m{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.m:last-child{border-bottom:0}
+.m .x{flex:1 1 220px}.m .x b{display:block}.m .x span{display:block;font-size:14px;color:var(--mute)}
+.btn{min-height:44px;border-radius:14px;padding:0 16px;background:var(--bg);font-weight:600}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.go{background:var(--good);color:#fff}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.plh{font-size:14px;font-weight:700;color:var(--mute);margin:14px 0 0}
+.small{font-size:14px;color:var(--mute)}
+.warn{color:var(--acc)!important}.okc{color:var(--good)!important}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0}
+
+/* Menü unten */
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);z-index:5}
+.tabs button{flex:0 1 180px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:14px;color:var(--mute);font-size:13px;font-weight:600;min-height:52px}
+.tabs button svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--acc)}
+
+/* Dialoge */
+dialog{border:0;border-radius:24px;padding:0;width:min(520px,94vw);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(30,20,10,.45)}
 form{padding:20px}
 form h3{margin:0 0 14px;font-size:22px}
 label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);min-height:44px}
+input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);min-height:44px}
 textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
-.box input,.box textarea{background:var(--bg)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .act{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-.act button{padding:0 18px;background:var(--card)}
-.act .pri{margin-left:auto}
+.act button{min-height:44px;border-radius:14px;padding:0 18px;background:var(--bg);font-weight:600}
+.act .pri{background:var(--acc);color:#fff;margin-left:auto}
 .act .del{color:var(--acc)}
 #times{display:flex;flex-wrap:wrap;gap:6px}
 #times input{width:auto;flex:1 1 110px}
+.sbtn{min-height:44px;border-radius:14px;padding:0 16px;background:var(--bg);font-weight:600}
+.pri{background:var(--acc);color:#fff;min-height:44px;border-radius:14px;padding:0 16px;font-weight:600}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;z-index:21;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="w">
-<h1 id="title">Medikamente</h1>
-<p id="sub">Heute</p>
-<div id="next"><div class="t" id="nt">–</div><div><div class="n" id="nn">Lädt …</div><div class="s" id="ns"></div></div></div>
-<div id="days" aria-label="Tag wählen"></div>
-</div></header>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<main>
-<section id="welcome">
-<h2 class="big">Willkommen</h2>
-<div class="box"><p>Noch keine Daten auf diesem Gerät. Kopiere den Daten-Code und tippe auf <b>Aus Zwischenablage einfügen</b>. Oder lege unten selbst Medikamente an.</p>
-<textarea id="wcode" aria-label="Daten-Code" placeholder="Daten-Code einfügen"></textarea>
-<div class="row2" style="margin-top:8px"><button class="pri" id="wpaste">Aus Zwischenablage einfügen</button><button class="sbtn" id="wimp">Übernehmen</button></div></div>
-</section>
-<div id="list"></div>
-<section><h2 class="big">Termine</h2><div id="al"></div><button id="aa" class="sbtn">+ Termin</button></section>
-<section id="meds"><h2 class="big">Alle Medikamente</h2><div id="ml"></div></section>
-
-<section id="rem"><h2 class="big">Erinnerungen</h2>
-<div class="box" id="r1"></div>
-<div class="box" id="r2"></div>
+<main class="wrap">
+<section class="view" id="v-home">
+  <div class="hero">
+    <div class="t"><h1 id="greet">Hallo</h1><div class="d" id="date"></div></div>
+    <div class="ring" id="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="bgc" cx="40" cy="40" r="34"/><circle class="fg" id="ringfg" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="213.6"/></svg><b id="ringt"></b></div>
+  </div>
+  <div id="welcome" hidden>
+    <div class="box"><p><b>Willkommen!</b> Kopiere den Daten-Code und tippe auf <b>Aus Zwischenablage einfügen</b>. Oder lege unter <b>Verwalten</b> selbst Medikamente an.</p>
+    <textarea id="wcode" aria-label="Daten-Code" placeholder="Daten-Code einfügen"></textarea>
+    <div class="row2" style="margin-top:8px"><button class="btn pri" id="wpaste">Aus Zwischenablage einfügen</button><button class="btn" id="wimp">Übernehmen</button></div></div>
+  </div>
+  <div class="verse" id="verse"></div>
+  <div id="today"></div>
+  <h2 class="sec" id="apph">Nächste Termine</h2>
+  <div id="happts"></div>
 </section>
 
-<section><h2 class="big">Daten</h2>
-<div class="box"><p class="small">Deine Einträge sind nur auf diesem Gerät gespeichert. Mit dem Daten-Code richtest du die App auf einem weiteren Handy ein. Danach werden Änderungen und Abhaken zwischen den Handys abgeglichen. Der Code enthält auch den GitHub-Schlüssel, gib ihn also nur an Menschen, denen du vertraust.</p>
-<div class="row2"><button class="sbtn" id="dexp">Daten-Code kopieren</button><button class="sbtn" id="dimp">Daten-Code einfügen</button></div></div>
+<section class="view" id="v-manage" hidden>
+  <h1 style="margin-bottom:6px">Verwalten</h1>
+  <h2 class="sec">Medikamente</h2>
+  <div class="box" id="ml"></div>
+  <div class="row2"><button class="btn pri" id="add">+ Medikament</button></div>
+  <h2 class="sec">Termine</h2>
+  <div id="al"></div>
+  <div class="row2"><button class="btn pri" id="aa">+ Termin</button></div>
+  <h2 class="sec">Erinnerungen</h2>
+  <div class="box" id="r1"></div>
+  <div class="box" id="r2"></div>
+  <h2 class="sec">Einstellungen</h2>
+  <div class="box">
+    <label class="switch" style="margin:0;font-weight:400"><span>Ton beim Abhaken</span><input type="checkbox" id="snd" style="width:auto;min-height:0" switch></label>
+  </div>
+  <h2 class="sec">Daten</h2>
+  <div class="box"><p class="small">Mit dem Daten-Code richtest du die App auf einem weiteren Handy ein. Danach werden Änderungen und Abhaken zwischen den Handys abgeglichen. Der Code enthält auch den GitHub-Schlüssel, gib ihn also nur an Menschen, denen du vertraust.</p>
+  <div class="row2"><button class="btn" id="dexp">Daten-Code kopieren</button><button class="btn" id="dimp">Daten-Code einfügen</button></div></div>
 </section>
 </main>
-<button id="add">+ Medikament</button>
+
+<nav class="tabs" aria-label="Menü">
+  <button id="tab-home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Heute</button>
+  <button id="tab-manage"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Verwalten</button>
+</nav>
 
 <dialog id="dlg"><form id="f">
 <h3 id="ft">Medikament</h3>
@@ -154,32 +215,36 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 import { CONFIG } from './config.js';
 import { seal, lock, unlock, newKey } from './crypt.js';
 import { due, dayDiff, key, isTaken, mergeLogs } from './schedule.js';
+import { verseOfDay } from './verses.js';
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
-const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const DEF_PLANS=[['a','Plan 1'],['b','Plan 2'],['other','Sonstige']];
-const LS='medplan-v1', LSS='medplan-sync-v1';
+const LS='medplan-v1', LSS='medplan-sync-v1', LSP='medplan-prefs-v1';
 
 let S={title:'Medikamente',plans:DEF_PLANS,doctors:{},meds:[],appts:[],logs:{},reminderTimes:['11:00','22:00']};
-let sel=ds(new Date()),editing=null,aEd=null;
+let editing=null,aEd=null;
 let sync={token:'',sub:null,lastOk:null,lastErr:null,sha:null};
+let prefs={sound:true};
 
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S={...S,...d}}catch(e){}
-  try{sync={...sync,...JSON.parse(localStorage.getItem(LSS)||'{}')}}catch(e){}};
+  try{sync={...sync,...JSON.parse(localStorage.getItem(LSS)||'{}')}}catch(e){}
+  try{prefs={...prefs,...JSON.parse(localStorage.getItem(LSP)||'{}')}}catch(e){}};
 const save=(content=true)=>{if(content)S.u=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){};schedulePush()};
 const saveSync=()=>{try{localStorage.setItem(LSS,JSON.stringify(sync))}catch(e){}};
 const remT=()=>S.reminderTimes?.length?S.reminderTimes:['11:00','22:00'];
 const plans=()=>S.plans?.length?S.plans:DEF_PLANS;
 const planOf=m=>m.plan||plans()[0][0];
+const planName=m=>(plans().find(p=>p[0]===planOf(m))||[,''])[1];
 const docs=()=>Object.keys(S.doctors||{}).length?S.doctors:Object.fromEntries(plans().filter(p=>p[0]!=='other'));
 const taken=(day,k)=>isTaken(S.logs[day]?.[k]);
 const sortMeds=()=>S.meds.sort((a,b)=>(a.times?.[0]||'99')<(b.times?.[0]||'99')?-1:1);
+const person=()=>{const m=(S.title||'').match(/^(\S+?)s Medikamente$/);return m?m[1]:''};
 
-function doseNo(m,day){if(m.rule!=='interval'||!m.start)return'';const n=dayDiff(m.start,day)/(m.every||1)+1;return m.count?` · ${n}. von ${m.count}`:` · ${n}. Dosis`}
+function doseNo(m,day){if(m.rule!=='interval'||!m.start)return'';const n=dayDiff(m.start,day)/(m.every||1)+1;return m.count?`Dosis ${n} von ${m.count}`:`${n}. Dosis`}
 function desc(m){
   if(m.paused)return'Noch nicht begonnen'+(m.times?.length?' · geplant '+m.times.join(' und ')+' Uhr':'');
   if(m.rule==='none'||!m.times?.length)return'Einnahme noch nicht festgelegt';
@@ -187,53 +252,123 @@ function desc(m){
   if(m.rule==='daily')return'Täglich '+t+(m.end?' bis '+pd(m.end).toLocaleDateString('de-DE'):'');
   return`Alle ${m.every} Tage ${t}`+(m.count?`, ${m.count}×`:'')+(m.start?' ab '+pd(m.start).toLocaleDateString('de-DE'):'');
 }
-const fmt=m=>m<60?m+' Min.':m<1440?Math.floor(m/60)+' Std. '+(m%60?m%60+' Min.':''):Math.floor(m/1440)+' Tag'+(m>=2880?'en':'');
+const partOfDay=t=>t<'12:00'?'Morgens':t<'17:00'?'Mittags':'Abends';
 
-function renderDays(){
-  const t=new Date();t.setDate(t.getDate()-1);let h='';
-  for(let i=0;i<14;i++){const d=new Date(t);d.setDate(t.getDate()+i);const s=ds(d);
-    const has=S.meds.some(m=>due(m,s));
-    h+=`<button aria-pressed="${s===sel}" data-d="${s}">${WD[d.getDay()]}<b>${d.getDate()}</b><i class="${has?'on':''}"></i></button>`}
-  $('days').innerHTML=h;
+/* ---------- Ansichten ---------- */
+let view='home';
+function show(v){view=v;const c=$('confetti');c.getContext('2d').clearRect(0,0,c.width,c.height);$('v-home').hidden=v!=='home';$('v-manage').hidden=v!=='manage';
+  $('tab-home').setAttribute('aria-current',v==='home'?'page':'false');$('tab-manage').setAttribute('aria-current',v==='manage'?'page':'false');
+  scrollTo(0,0);render()}
+$('tab-home').onclick=()=>show('home');
+$('tab-manage').onclick=()=>show('manage');
+
+function todayItems(day){
+  const it=[];
+  for(const m of S.meds)if(due(m,day))for(const t of m.times)it.push({m,t,k:key(m,t)});
+  return it.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:planOf(a.m)<planOf(b.m)?-1:1);
+}
+let wasAllDone=null;
+function renderHome(){
+  const now=new Date(),day=ds(now),h=now.getHours(),nowT=pad(h)+':'+pad(now.getMinutes());
+  const who=person();
+  $('greet').textContent=(h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend')+(who?', '+who:'');
+  $('date').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  const [vt,vr]=verseOfDay(day);
+  $('verse').innerHTML=`<p>„${esc(vt)}“</p><small>${esc(vr)}</small>`;
+  $('welcome').hidden=!!(S.meds.length||S.appts.length);
+
+  const items=todayItems(day),done=items.filter(i=>taken(day,i.k)).length;
+  const C=213.6;$('ringfg').style.strokeDashoffset=items.length?C*(1-done/items.length):C;
+  $('ringt').textContent=items.length?`${done}/${items.length}`:'';
+  $('ring').style.visibility=items.length?'visible':'hidden';
+
+  let html='';
+  if(!items.length){html=S.meds.length?`<div class="nothing">Heute ist nichts einzunehmen. Genieß den Tag!</div>`:''}
+  else{
+    const groups={};for(const i of items)(groups[i.t]??=[]).push(i);
+    for(const [t,list] of Object.entries(groups)){
+      const gd=list.filter(i=>taken(day,i.k)).length;
+      html+=`<div class="group"><div class="ghead"><b>${partOfDay(t)}</b><span>${esc(t)} Uhr${gd===list.length?' · ✓':''}</span></div>`;
+      for(const i of list){
+        const dn=taken(day,i.k),sub=[i.m.dose,doseNo(i.m,day)].filter(Boolean).join(' · ');
+        html+=`<button class="card ${dn?'done':''} ${!dn&&t<=nowT?'due':''}" data-k="${esc(i.k)}" aria-pressed="${dn}" aria-label="${esc(i.m.name)}${dn?', erledigt':''}">
+<span class="chk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+<span class="txt"><b>${esc(i.m.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;
+      }
+      html+='</div>';
+    }
+    const all=done===items.length;
+    if(all)html=`<div class="allok ${wasAllDone===false?'show':''}"><div class="big">🎉</div><b>Alles erledigt für heute!</b><span>${esc(praise(day))}</span></div>`+html;
+    wasAllDone=all;
+  }
+  $('today').innerHTML=html;
+
+  const up=S.appts.filter(a=>a.date>=day).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1).slice(0,3);
+  $('apph').hidden=!up.length;
+  const D=docs();
+  $('happts').innerHTML=up.map(a=>{const d=pd(a.date),n=dayDiff(day,a.date);
+    const rel=n===0?'Heute':n===1?'Morgen':n<7?`In ${n} Tagen`:'';
+    return`<div class="appt"><div class="cal"><b>${d.getDate()}</b><span>${d.toLocaleDateString('de-DE',{month:'short'}).replace('.','')}</span></div>
+<div class="x"><b>${esc(a.kind)} bei ${esc(D[a.plan]||a.plan)}</b><small>${rel?`<span class="soon">${rel}</span> · `:''}${esc(d.toLocaleDateString('de-DE',{weekday:'long'}))}${a.time?', '+esc(a.time)+' Uhr':''}</small>${a.note?`<small>${esc(a.note)}</small>`:''}</div></div>`}).join('');
+}
+const PRAISE=['Großartig gemacht!','Du kümmerst dich gut um dich.','Stark! Weiter so.','Ein Schritt mehr in Richtung Gesundheit.','Sehr gut, Gott segne deinen Tag!','Wunderbar, das hast du geschafft.'];
+const praise=day=>PRAISE[[...day].reduce((h,c)=>h+c.charCodeAt(0),0)%PRAISE.length];
+
+function renderManage(){
+  $('ml').innerHTML=S.meds.length?plans().map(([pk,pt])=>{const l=S.meds.filter(m=>planOf(m)===pk);return l.length?`<div class="plh">${esc(pt)}</div>`+l.map(m=>`<div class="m"><div class="x"><b>${esc(m.name)}</b>${m.dose?`<span>${esc(m.dose)}</span>`:''}<span class="${m.paused?'':m.rule==='none'||!m.times?.length?'warn':''}">${esc(desc(m))}</span></div>${m.paused?`<button class="btn go" data-go="${esc(m.id)}">Starten</button>`:''}<button class="btn" data-e="${esc(m.id)}">Ändern</button></div>`).join(''):''}).join(''):'<p class="small" style="margin:0">Noch keine Medikamente. Tippe auf „+ Medikament“.</p>';
+  const day=ds(new Date()),D=docs();
+  const list=S.appts.filter(a=>a.date>=day).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1);
+  $('al').innerHTML=list.length?list.map(a=>{const d=pd(a.date);return`<div class="appt"><div class="cal"><b>${d.getDate()}</b><span>${d.toLocaleDateString('de-DE',{month:'short'}).replace('.','')}</span></div><div class="x"><b>${esc(a.kind)} bei ${esc(D[a.plan]||a.plan)}</b><small>${esc(d.toLocaleDateString('de-DE',{weekday:'long'}))}${d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''}${a.time?', '+esc(a.time)+' Uhr':''}</small>${a.note?`<small>${esc(a.note)}</small>`:''}</div><button class="btn" data-a="${esc(a.id)}">Ändern</button></div>`}).join(''):'<div class="box small">Kein Termin eingetragen.</div>';
+  $('snd').checked=prefs.sound!==false;
+  renderRem();
 }
 function render(){
-  document.title=S.title||'Medikamente';$('title').textContent=S.title||'Medikamente';
+  document.title=S.title||'Medikamente';
   document.querySelector('meta[name=apple-mobile-web-app-title]').content=S.title||'Medikamente';
-  $('welcome').style.display=S.meds.length||S.appts.length?'none':'block';
-  renderDays();
-  const today=ds(new Date()),now=new Date(),nowT=pad(now.getHours())+':'+pad(now.getMinutes());
-  $('sub').textContent=(sel===today?'Heute, ':'')+pd(sel).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
-  const anyDue=S.meds.some(m=>due(m,sel));
-  $('list').innerHTML=anyDue?plans().map(([pk,pt])=>{
-    const slots={};
-    S.meds.forEach(m=>{if(planOf(m)===pk&&due(m,sel))m.times.forEach(t=>(slots[t]??=[]).push(m))});
-    const ts=Object.keys(slots).sort();
-    return ts.length?`<h2 class="pl">${esc(pt)}</h2>`+ts.map(t=>{
-      const its=slots[t];const done=its.filter(m=>taken(sel,key(m,t))).length;
-      return`<div class="slot"><h2><span>${esc(t)} Uhr</span><span>${done}/${its.length}</span></h2>`+its.map(m=>{
-        const k=key(m,t),dn=taken(sel,k),late=(sel<today)||(sel===today&&t<nowT);
-        return`<div class="it ${dn?'done':''} ${late?'late':''}"><div class="x"><b>${esc(m.name)}</b><span>${esc(m.dose||'')}${esc(doseNo(m,sel))}</span></div><button class="tick" data-k="${esc(k)}" aria-label="${esc(m.name)} ${dn?'nicht ':''}eingenommen">${dn?'✓':''}</button></div>`}).join('')+'</div>'}).join(''):''}).join('')
-    :`<div class="empty">${S.meds.length?'An diesem Tag ist nichts fällig.':'Noch keine Medikamente angelegt.'}</div>`;
-  $('ml').innerHTML=S.meds.length?plans().map(([pk,pt])=>{const l=S.meds.filter(m=>planOf(m)===pk);return l.length?`<h3 class="pl">${esc(pt)}</h3>`+l.map(m=>`<div class="m"><div class="x"><b>${esc(m.name)}</b>${m.dose?`<span>${esc(m.dose)}</span>`:''}<span class="${m.paused?'':m.rule==='none'||!m.times?.length?'warn':''}">${esc(desc(m))}</span></div>${m.paused?`<button data-go="${esc(m.id)}">Starten</button>`:''}<button data-e="${esc(m.id)}">Ändern</button></div>`).join(''):''}).join(''):'<p class="empty">Tippe auf „+ Medikament“.</p>';
-  const D=docs();
-  $('al').innerHTML=Object.keys(D).map(pk=>{
-    const list=S.appts.filter(a=>a.plan===pk).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1);
-    const nx=list.find(a=>a.date>=today);
-    return`<div class="a"><div class="x"><b>${esc(D[pk])}</b>${nx?`<span>${esc(pd(nx.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long',year:'numeric'}))}${nx.time?' · '+esc(nx.time)+' Uhr':''}</span><span>${esc(nx.kind)}${nx.note?' · '+esc(nx.note):''}</span>`:'<span class="warn">Kein Termin eingetragen</span>'}</div>${nx?`<button data-a="${esc(nx.id)}">Ändern</button>`:''}</div>`}).join('');
-  renderNext();renderRem();
+  if(view==='home')renderHome();else renderManage();
 }
-function renderNext(){
-  const now=new Date();let best=null;
-  for(let i=0;i<60&&!best;i++){const d=new Date(now);d.setDate(now.getDate()+i);const s=ds(d);
-    const c=[];S.meds.forEach(m=>{if(due(m,s))m.times.forEach(t=>{if(!taken(s,key(m,t)))c.push({s,t,m})})});
-    c.sort((a,b)=>a.t<b.t?-1:1);if(c.length)best=c[0]}
-  if(!best){$('nt').textContent='✓';$('nn').textContent=S.meds.length?'Alles erledigt':'Noch nichts geplant';$('ns').textContent='';$('next').style.boxShadow='none';return}
-  const at=pd(best.s);const[h,mi]=best.t.split(':');at.setHours(+h,+mi);
-  const all=S.meds.filter(m=>due(m,best.s)&&m.times.includes(best.t)&&!taken(best.s,key(m,best.t)));
-  $('nt').textContent=best.t;$('nn').textContent=all.map(m=>m.name).join(', ');
-  const diff=Math.round((at-now)/6e4);
-  $('ns').textContent=diff<0?'Überfällig seit '+fmt(-diff):'Fällig in '+fmt(diff)+(best.s!==ds(now)?' · '+at.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'}):'');
-  $('next').style.boxShadow=diff<0?'inset 5px 0 0 var(--acc)':'none';
+const renderNext=()=>{if(view==='home')renderHome()};
+
+/* ---------- Belohnung: Ton, Tippgefühl, Konfetti ---------- */
+let ac=null;
+function tone(freqs,step=.09,len=.5,vol=.18){
+  if(prefs.sound===false)return;
+  try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const t0=ac.currentTime;
+    freqs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),o2=ac.createOscillator(),g2=ac.createGain();
+      o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.25;
+      const s=t0+i*step;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.012);g.gain.exponentialRampToValueAtTime(.0008,s+len);
+      o.connect(g);o2.connect(g2);g2.connect(g);g.connect(ac.destination);o.start(s);o2.start(s);o.stop(s+len+.05);o2.stop(s+len+.05)})}catch(e){}
+}
+// iPhone: Safari kennt keine Vibration, aber ein Schalter-Element löst ab iOS 18 ein kurzes Tippgefühl aus.
+let hapticEl=null;
+function haptic(n=1){
+  if(navigator.vibrate){navigator.vibrate(n>1?[30,60,30,60,60]:25);return}
+  if(!hapticEl){const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.append(i);document.body.append(l);hapticEl=l}
+  for(let i=0;i<n;i++)setTimeout(()=>hapticEl.click(),i*110);
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=$('confetti'),x=c.getContext('2d'),dpr=devicePixelRatio||1;c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.scale(dpr,dpr);
+  const cols=['#e8775a','#3fa776','#e0a93b','#6c8cff','#ff9ec4'];
+  const P=Array.from({length:140},()=>({x:innerWidth/2+(Math.random()-.5)*80,y:innerHeight*.45,vx:(Math.random()-.5)*12,vy:-Math.random()*13-5,r:Math.random()*6+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+  let f=0;(function step(){x.clearRect(0,0,innerWidth,innerHeight);
+    for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-f/120);x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}
+    if(++f<130)requestAnimationFrame(step);else x.clearRect(0,0,innerWidth,innerHeight)})();
+}
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
+const CHEERS=['Super!','Prima!','Gut gemacht!','Klasse!','Erledigt!','Sehr gut!'];
+
+function toggle(k,btn){
+  const day=ds(new Date()),was=taken(day,k);
+  S.logs[day]={...(S.logs[day]||{}),[k]:was?-Date.now():Date.now()};save(false);
+  if(was){renderHome();return}
+  const items=todayItems(day),all=items.every(i=>taken(day,i.k));
+  btn.classList.add('done','pop');btn.setAttribute('aria-pressed','true');
+  haptic(all?3:1);
+  if(all){tone([523.25,659.25,783.99,1046.5],.11,.9,.2);setTimeout(confetti,150)}
+  else{tone([659.25,987.77],.08,.55);toast(CHEERS[Math.random()*CHEERS.length|0])}
+  setTimeout(renderHome,all?250:650);
 }
 
 /* ---------- Erinnerungen (Push) ---------- */
@@ -354,13 +489,13 @@ function fromCode(c){
 
 /* ---------- Bearbeiten ---------- */
 function putMed(m){const i=S.meds.findIndex(x=>x.id===m.id);if(i<0)S.meds.push(m);else S.meds[i]=m;sortMeds();save();render()}
-function timeRow(v){const i=document.createElement('input');i.type='time';i.value=v||'08:00';i.setAttribute('aria-label','Uhrzeit');$('times').append(i)}
+function timeRow(v){const i=document.createElement('input');i.type='time';i.value=v||'11:00';i.setAttribute('aria-label','Uhrzeit');$('times').append(i)}
 function openEd(m){
   editing=m?.id||null;
   $('fg').innerHTML=plans().map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('');
   $('ft').textContent=m?'Medikament ändern':'Neues Medikament';
   $('fn').value=m?.name||'';$('fd').value=m?.dose||'';
-  $('times').innerHTML='';(m?.times?.length?m.times:['08:00']).forEach(timeRow);
+  $('times').innerHTML='';(m?.times?.length?m.times:[remT()[0]]).forEach(timeRow);
   $('fr').value=m?.rule||'daily';$('fe').value=m?.every||4;$('fc').value=m?.count||'';
   $('fs').value=m?.start||ds(new Date());$('fu').value=m?.end||'';
   $('fp').checked=!!m?.paused;$('fg').value=m?planOf(m):plans()[0][0];
@@ -368,7 +503,7 @@ function openEd(m){
 }
 const syncR=()=>{$('ivr').style.display=$('fr').value==='interval'?'grid':'none'};
 $('fr').onchange=syncR;
-$('at').onclick=()=>timeRow('12:00');
+$('at').onclick=()=>timeRow(remT()[1]||'22:00');
 $('fk').onclick=()=>$('dlg').close();
 $('fx').onclick=()=>{if(editing&&confirm('Dieses Medikament löschen?')){S.meds=S.meds.filter(m=>m.id!==editing);save();render()}$('dlg').close()};
 $('f').onsubmit=e=>{e.preventDefault();
@@ -381,7 +516,7 @@ function openA(a){aEd=a?.id||null;const D=docs();$('ag').innerHTML=Object.entrie
   $('ag').value=a?.plan||Object.keys(D)[0];$('ak').value=a?.kind||'Kontrolle';$('adt').value=a?.date||ds(new Date());$('atm').value=a?.time||'';$('an').value=a?.note||'';$('ax').style.display=a?'':'none';$('adl').showModal()}
 $('aa').onclick=()=>openA(null);
 $('ac').onclick=()=>$('adl').close();
-$('ax').onclick=()=>{if(aEd){S.appts=S.appts.filter(a=>a.id!==aEd);save();render()}$('adl').close()};
+$('ax').onclick=()=>{if(aEd&&confirm('Diesen Termin löschen?')){S.appts=S.appts.filter(a=>a.id!==aEd);save();render()}$('adl').close()};
 $('af').onsubmit=e=>{e.preventDefault();const a={id:aEd||('a'+Date.now().toString(36)),plan:$('ag').value,kind:$('ak').value,date:$('adt').value,time:$('atm').value||null,note:$('an').value.trim()};
   const i=S.appts.findIndex(x=>x.id===a.id);if(i<0)S.appts.push(a);else S.appts[i]=a;save();render();$('adl').close()};
 $('wpaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();fromCode(t)}catch(e){alert('In der Zwischenablage ist kein gültiger Daten-Code. Kopiere ihn noch einmal komplett.')}};
@@ -390,6 +525,7 @@ $('dimp').onclick=()=>{$('ccode').value='';$('cdl').showModal()};
 $('cc').onclick=()=>$('cdl').close();
 $('cf').onsubmit=e=>{e.preventDefault();try{fromCode($('ccode').value);$('cdl').close()}catch(x){alert('Der Code ist ungültig oder unvollständig.')}};
 $('dexp').onclick=async()=>{const c=toCode();try{await navigator.clipboard.writeText(c);alert('Daten-Code kopiert.')}catch(e){prompt('Daten-Code:',c)}};
+$('snd').onchange=e=>{prefs.sound=e.target.checked;try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(x){};if(prefs.sound)tone([659.25,987.77],.08,.55)};
 
 document.addEventListener('click',e=>{
   const id=e.target.id;
@@ -399,9 +535,8 @@ document.addEventListener('click',e=>{
   if(id==='tdel'){if(confirm('Schlüssel entfernen? Dann bekommt der Erinnerungsdienst keine Änderungen mehr.')){sync.token='';saveSync();renderRem()}return}
   if(id==='snow')return pushNow();
   if(id==='test')return sendTest();
-  const d=e.target.closest('[data-d]');if(d){sel=d.dataset.d;render();return}
-  const t=e.target.closest('[data-k]');if(t){const k=t.dataset.k;S.logs[sel]={...(S.logs[sel]||{}),[k]:taken(sel,k)?-Date.now():Date.now()};save(false);render();return}
-  const go=e.target.closest('[data-go]');if(go){const m=S.meds.find(x=>x.id===go.dataset.go);if(m)putMed({...m,paused:false,start:ds(new Date())});return}
+  const t=e.target.closest('[data-k]');if(t)return toggle(t.dataset.k,t);
+  const go=e.target.closest('[data-go]');if(go){const m=S.meds.find(x=>x.id===go.dataset.go);if(m){putMed({...m,paused:false,start:ds(new Date())});toast(m.name+' gestartet')}return}
   const ap=e.target.closest('[data-a]');if(ap){openA(S.appts.find(a=>a.id===ap.dataset.a));return}
   const ed=e.target.closest('[data-e]');if(ed)openEd(S.meds.find(m=>m.id===ed.dataset.e));
 });
@@ -409,15 +544,13 @@ document.addEventListener('click',e=>{
 load();
 if(!S.key){S.key=newKey();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 if(!sync.dev){sync.dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);saveSync()}
-// Daten-Code im Link (#import=…) übernehmen, wenn das Gerät noch leer ist
 if(location.hash.startsWith('#import=')){const c=location.hash.slice(8);history.replaceState(null,'',location.pathname);
   if(!S.meds.length&&!S.appts.length){try{fromCode(decodeURIComponent(c))}catch(e){}}}
 render();
-setInterval(renderNext,30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(sel<ds(new Date()))sel=ds(new Date());render();pushNow()}});
+setInterval(renderNext,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();pushNow()}});
 pushNow();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(async reg=>{
-  // Abo prüfen: Wenn iOS es erneuert hat, neues Abo übernehmen
   try{const s=await reg.pushManager?.getSubscription();if(s&&JSON.stringify(s.toJSON())!==JSON.stringify(sync.sub)){sync.sub=s.toJSON();saveSync();renderRem();pushNow()}}catch(e){}
 });
 document.addEventListener('change',e=>{if(e.target.id==='rt0'||e.target.id==='rt1'){const v=[$('rt0').value,$('rt1').value].filter(Boolean).sort();if(v.length){S.reminderTimes=v;save()}}});
