@@ -93,9 +93,9 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 <main>
 <section id="welcome">
 <h2 class="big">Willkommen</h2>
-<div class="box"><p>Noch keine Daten auf diesem Gerät. Füge hier den Daten-Code ein, den du bekommen hast, oder lege unten selbst Medikamente an.</p>
+<div class="box"><p>Noch keine Daten auf diesem Gerät. Kopiere den Daten-Code und tippe auf <b>Aus Zwischenablage einfügen</b>. Oder lege unten selbst Medikamente an.</p>
 <textarea id="wcode" aria-label="Daten-Code" placeholder="Daten-Code einfügen"></textarea>
-<div class="row2" style="margin-top:8px"><button class="pri" id="wimp">Übernehmen</button></div></div>
+<div class="row2" style="margin-top:8px"><button class="pri" id="wpaste">Aus Zwischenablage einfügen</button><button class="sbtn" id="wimp">Übernehmen</button></div></div>
 </section>
 <div id="list"></div>
 <section><h2 class="big">Termine</h2><div id="al"></div><button id="aa" class="sbtn">+ Termin</button></section>
@@ -351,6 +351,7 @@ $('ac').onclick=()=>$('adl').close();
 $('ax').onclick=()=>{if(aEd){S.appts=S.appts.filter(a=>a.id!==aEd);save();render()}$('adl').close()};
 $('af').onsubmit=e=>{e.preventDefault();const a={id:aEd||('a'+Date.now().toString(36)),plan:$('ag').value,kind:$('ak').value,date:$('adt').value,time:$('atm').value||null,note:$('an').value.trim()};
   const i=S.appts.findIndex(x=>x.id===a.id);if(i<0)S.appts.push(a);else S.appts[i]=a;save();render();$('adl').close()};
+$('wpaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();fromCode(t)}catch(e){alert('In der Zwischenablage ist kein gültiger Daten-Code. Kopiere ihn noch einmal komplett.')}};
 $('wimp').onclick=()=>{try{fromCode($('wcode').value)}catch(e){alert('Der Code ist ungültig oder unvollständig.')}};
 $('dimp').onclick=()=>{$('ccode').value='';$('cdl').showModal()};
 $('cc').onclick=()=>$('cdl').close();
