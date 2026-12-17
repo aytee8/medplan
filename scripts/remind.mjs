@@ -5,6 +5,7 @@ import path from 'node:path';
 import webpush from 'web-push';
 import { open } from '../crypt.js';
 import { due, key } from '../schedule.js';
+import { CONFIG } from '../config.js';
 
 const TZ = 'Europe/Berlin';
 const DATA = process.env.DATA_DIR || 'data';
@@ -33,26 +34,29 @@ export function eventsBetween(plan, from, to) {
   const out = [];
   const meds = plan.meds || [], logs = plan.logs || {}, docs = plan.doctors || {};
   for (let day = localDay(from); day <= localDay(to); day = addDays(day, 1)) {
-    const slots = {};
-    for (const m of meds) if (due(m, day)) for (const t of m.times) (slots[t] ??= []).push(m);
-    for (const [t, list] of Object.entries(slots)) {
-      const at = localToUtc(day, t);
-      if (at <= from || at > to) continue;
-      const open = list.filter(m => !logs[day]?.[key(m, t)]);
-      if (!open.length) continue;
-      out.push({ at, tag: `med-${day}-${t}`, title: `${t} Uhr: Medikamente`, body: open.map(m => m.name + (m.dose ? ` (${m.dose})` : '')).join(', ') });
-    }
+    // Erinnerungen nur zu festen Zeiten (z. B. 11:00 und 22:00). Jede Erinnerung nennt alle
+    // bis dahin fälligen, noch nicht abgehakten Einnahmen des Tages; die letzte nennt alle.
+    const R = [...(plan.reminderTimes?.length ? plan.reminderTimes : ['11:00', '22:00'])].sort();
+    R.forEach((r, i) => {
+      const at = localToUtc(day, r);
+      if (at <= from || at > to) return;
+      const open = [];
+      for (const m of meds) if (due(m, day)) for (const t of m.times)
+        if ((i === R.length - 1 || t <= r) && !logs[day]?.[key(m, t)]) open.push(m.name + (m.dose ? ` (${m.dose})` : ''));
+      if (open.length) out.push({ at, tag: `med-${day}-${r}`, title: `${r} Uhr: Medikamente`, body: [...new Set(open)].join(', ') });
+    });
     for (const a of plan.appts || []) {
       const who = docs[a.plan] || a.plan;
       const what = `${a.kind} bei ${who}` + (a.note ? ` · ${a.note}` : '');
-      // Vorabend 18:00
+      const R2 = [...(plan.reminderTimes?.length ? plan.reminderTimes : ['11:00', '22:00'])].sort();
+      // Vorabend zur letzten Erinnerungszeit
       if (addDays(a.date, -1) === day) {
-        const at = localToUtc(day, '18:00');
+        const at = localToUtc(day, R2[R2.length - 1]);
         if (at > from && at <= to) out.push({ at, tag: `appt-eve-${a.id}`, title: 'Morgen: Arzttermin', body: what + (a.time ? ` um ${a.time} Uhr` : '') });
       }
-      // Am Termintag: 2 Stunden vorher oder 8:00 ohne Uhrzeit
+      // Am Termintag: zur ersten Erinnerungszeit, bei früherem Termin 2 Stunden vorher
       if (a.date === day) {
-        const at = localToUtc(day, a.time ? minus2h(a.time) : '08:00');
+        const at = localToUtc(day, a.time && minus2h(a.time) < R2[0] ? minus2h(a.time) : R2[0]);
         if (at > from && at <= to) out.push({ at, tag: `appt-day-${a.id}`, title: a.time ? `Heute ${a.time} Uhr: Arzttermin` : 'Heute: Arzttermin', body: what });
       }
     }
@@ -71,10 +75,11 @@ function nextEvent(plan, now) {
 async function main() {
   const encFile = path.join(DATA, 'reminders.enc');
   if (!fs.existsSync(encFile)) { console.log('Noch kein Erinnerungsplan hochgeladen.'); return; }
-  const priv = JSON.parse(process.env.ENC_PRIVATE_KEY);
+  const keys = JSON.parse(process.env.MEDPLAN_KEYS);
+  const priv = keys.enc;
   const plan = await open(priv, fs.readFileSync(encFile, 'utf8'));
   if (!plan.sub) { console.log('Keine Mitteilungen eingeschaltet.'); return; }
-  webpush.setVapidDetails('mailto:medplan@users.noreply.github.com', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+  webpush.setVapidDetails('mailto:medplan@users.noreply.github.com', CONFIG.vapidPublicKey, keys.vapid);
 
   const send = async (n) => {
     try {

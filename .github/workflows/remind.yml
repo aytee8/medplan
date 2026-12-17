@@ -33,9 +33,7 @@ jobs:
         env:
           MODE: ${{ inputs.mode || 'cron' }}
           DATA_DIR: data
-          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
-          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-          ENC_PRIVATE_KEY: ${{ secrets.ENC_PRIVATE_KEY }}
+          MEDPLAN_KEYS: ${{ secrets.MEDPLAN_KEYS }}
       - name: Zustand speichern
         if: always()
         working-directory: data

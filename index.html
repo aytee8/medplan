@@ -164,7 +164,7 @@ const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const DEF_PLANS=[['a','Plan 1'],['b','Plan 2'],['other','Sonstige']];
 const LS='medplan-v1', LSS='medplan-sync-v1';
 
-let S={title:'Medikamente',plans:DEF_PLANS,doctors:{},meds:[],appts:[],logs:{}};
+let S={title:'Medikamente',plans:DEF_PLANS,doctors:{},meds:[],appts:[],logs:{},reminderTimes:['11:00','22:00']};
 let sel=ds(new Date()),editing=null,aEd=null;
 let sync={token:'',sub:null,lastOk:null,lastErr:null,sha:null};
 
@@ -172,6 +172,7 @@ const load=()=>{try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S=
   try{sync={...sync,...JSON.parse(localStorage.getItem(LSS)||'{}')}}catch(e){}};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){};schedulePush()};
 const saveSync=()=>{try{localStorage.setItem(LSS,JSON.stringify(sync))}catch(e){}};
+const remT=()=>S.reminderTimes?.length?S.reminderTimes:['11:00','22:00'];
 const plans=()=>S.plans?.length?S.plans:DEF_PLANS;
 const planOf=m=>m.plan||plans()[0][0];
 const docs=()=>Object.keys(S.doctors||{}).length?S.doctors:Object.fromEntries(plans().filter(p=>p[0]!=='other'));
@@ -257,7 +258,9 @@ function renderRem(){
 <input id="tok" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"><div class="row2" style="margin-top:8px"><button class="pri" id="tsave">Speichern</button></div>`;
   else {
     const st=sync.lastErr?`<span class="warn">Letzter Abgleich fehlgeschlagen: ${esc(sync.lastErr)}</span>`:sync.lastOk?`<span class="okc">✓ Erinnerungsplan abgeglichen, ${esc(new Date(sync.lastOk).toLocaleString('de-DE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))} Uhr</span>`:'Noch nicht abgeglichen.';
-    b=`<p>${st}</p><p class="small">Der Erinnerungsdienst prüft alle 15 Minuten, was fällig ist. Mitteilungen können darum bis zu etwa 20 Minuten später ankommen. Abgehakte Einnahmen werden nicht mehr gemeldet.</p>
+    b=`<p>${st}</p><p class="small">Zu diesen Zeiten bekommst du eine Mitteilung mit allem, was bis dahin noch nicht abgehakt ist. Sie kann bis zu etwa 20 Minuten später ankommen.</p>
+<div class="row"><div><label for="rt0">Morgens</label><input type="time" id="rt0" value="${esc(remT()[0])}"></div><div><label for="rt1">Abends</label><input type="time" id="rt1" value="${esc(remT()[1]||'22:00')}"></div></div>
+<p class="small">Arzttermine: am Vorabend zur Abend-Zeit und am Termintag zur Morgen-Zeit.</p>
 <div class="row2"><button class="sbtn" id="snow">Jetzt abgleichen</button>${sync.sub?'<button class="sbtn" id="test">Test-Mitteilung</button>':''}<button class="sbtn" id="tdel">Schlüssel entfernen</button></div>`;
   }
   $('r2').innerHTML=b;
@@ -287,7 +290,7 @@ async function pushNow(){
   if(pushing){again=true;return}
   pushing=true;
   try{
-    const payload={v:1,updated:new Date().toISOString(),tz:'Europe/Berlin',title:S.title,plans:plans(),doctors:docs(),sub:sync.sub,meds:S.meds,appts:S.appts,logs:recentLogs()};
+    const payload={v:1,updated:new Date().toISOString(),tz:'Europe/Berlin',title:S.title,plans:plans(),doctors:docs(),reminderTimes:remT(),sub:sync.sub,meds:S.meds,appts:S.appts,logs:recentLogs()};
     const content=await seal(CONFIG.encryptionKey,payload);
     const path=`contents/reminders.enc`;
     const put=async sha=>api(path,{method:'PUT',body:JSON.stringify({message:'Erinnerungsplan aktualisiert',content:btoa(content),branch:CONFIG.dataBranch,...(sha?{sha}:{})})});
@@ -312,7 +315,7 @@ const toCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,...S}))));
 function fromCode(c){
   const d=JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s+/g,'')))));
   if(!Array.isArray(d.meds))throw new Error('Ungültiger Code');
-  S={title:d.title||'Medikamente',plans:d.plans||DEF_PLANS,doctors:d.doctors||{},meds:d.meds,appts:d.appts||[],logs:d.logs||{}};
+  S={title:d.title||'Medikamente',plans:d.plans||DEF_PLANS,doctors:d.doctors||{},meds:d.meds,appts:d.appts||[],logs:d.logs||{},reminderTimes:d.reminderTimes||['11:00','22:00']};
   sortMeds();save();render();
 }
 
@@ -380,6 +383,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(a
   // Abo prüfen: Wenn iOS es erneuert hat, neues Abo übernehmen
   try{const s=await reg.pushManager?.getSubscription();if(s&&JSON.stringify(s.toJSON())!==JSON.stringify(sync.sub)){sync.sub=s.toJSON();saveSync();renderRem();pushNow()}}catch(e){}
 });
+document.addEventListener('change',e=>{if(e.target.id==='rt0'||e.target.id==='rt1'){const v=[$('rt0').value,$('rt1').value].filter(Boolean).sort();if(v.length){S.reminderTimes=v;save()}}});
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='refresh')render()});
 </script>
 </body>
