@@ -107,7 +107,7 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 </section>
 
 <section><h2 class="big">Daten</h2>
-<div class="box"><p class="small">Deine Einträge sind nur auf diesem Gerät gespeichert. Mit dem Daten-Code kannst du sie sichern oder auf ein anderes Gerät übertragen.</p>
+<div class="box"><p class="small">Deine Einträge sind nur auf diesem Gerät gespeichert. Mit dem Daten-Code richtest du die App auf einem weiteren Handy ein. Danach werden Änderungen und Abhaken zwischen den Handys abgeglichen. Der Code enthält auch den GitHub-Schlüssel, gib ihn also nur an Menschen, denen du vertraust.</p>
 <div class="row2"><button class="sbtn" id="dexp">Daten-Code kopieren</button><button class="sbtn" id="dimp">Daten-Code einfügen</button></div></div>
 </section>
 </main>
@@ -152,8 +152,8 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 
 <script type="module">
 import { CONFIG } from './config.js';
-import { seal } from './crypt.js';
-import { due, dayDiff, key } from './schedule.js';
+import { seal, lock, unlock, newKey } from './crypt.js';
+import { due, dayDiff, key, isTaken, mergeLogs } from './schedule.js';
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -170,13 +170,13 @@ let sync={token:'',sub:null,lastOk:null,lastErr:null,sha:null};
 
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d)S={...S,...d}}catch(e){}
   try{sync={...sync,...JSON.parse(localStorage.getItem(LSS)||'{}')}}catch(e){}};
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){};schedulePush()};
+const save=(content=true)=>{if(content)S.u=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){};schedulePush()};
 const saveSync=()=>{try{localStorage.setItem(LSS,JSON.stringify(sync))}catch(e){}};
 const remT=()=>S.reminderTimes?.length?S.reminderTimes:['11:00','22:00'];
 const plans=()=>S.plans?.length?S.plans:DEF_PLANS;
 const planOf=m=>m.plan||plans()[0][0];
 const docs=()=>Object.keys(S.doctors||{}).length?S.doctors:Object.fromEntries(plans().filter(p=>p[0]!=='other'));
-const taken=(day,k)=>!!S.logs[day]?.[k];
+const taken=(day,k)=>isTaken(S.logs[day]?.[k]);
 const sortMeds=()=>S.meds.sort((a,b)=>(a.times?.[0]||'99')<(b.times?.[0]||'99')?-1:1);
 
 function doseNo(m,day){if(m.rule!=='interval'||!m.start)return'';const n=dayDiff(m.start,day)/(m.every||1)+1;return m.count?` · ${n}. von ${m.count}`:` · ${n}. Dosis`}
@@ -282,41 +282,74 @@ async function disablePush(){
 }
 
 const api=(path,opt={})=>fetch(`https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/${path}`,{...opt,headers:{Authorization:'Bearer '+sync.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});
-const recentLogs=()=>{const out={},d=new Date();for(let i=-1;i<3;i++){const x=new Date(d);x.setDate(d.getDate()-i);const s=ds(x);if(S.logs[s])out[s]=S.logs[s]}return out};
+const b64t=t=>btoa(unescape(encodeURIComponent(t))), unb64t=b=>decodeURIComponent(escape(atob(b.replace(/\s/g,''))));
+const errText=(r,t)=>r.status===401?'Schlüssel ungültig oder abgelaufen':r.status===404||r.status===403?'Kein Zugriff, prüfe die Rechte des Schlüssels':(t?.message||('Fehler '+r.status));
+async function getFile(path){
+  const r=await api(`contents/${path}?ref=${CONFIG.dataBranch}&t=${Date.now()}`,{cache:'no-store'});
+  if(r.status===404)return{sha:null,text:null};
+  if(!r.ok)throw new Error(errText(r,await r.json().catch(()=>null)));
+  const j=await r.json();return{sha:j.sha,text:unb64t(j.content)};
+}
+async function putFile(path,text,sha,msg){
+  const r=await api(`contents/${path}`,{method:'PUT',body:JSON.stringify({message:msg,content:b64t(text),branch:CONFIG.dataBranch,...(sha?{sha}:{})})});
+  if(r.status===409||r.status===422)return null; // jemand war schneller
+  if(!r.ok)throw new Error(errText(r,await r.json().catch(()=>null)));
+  return(await r.json()).content.sha;
+}
+const CONTENT=['title','plans','doctors','meds','appts','reminderTimes','u'];
+const pruneLogs=l=>{const lim=new Date();lim.setDate(lim.getDate()-60);const c=ds(lim);return Object.fromEntries(Object.entries(l).filter(([d])=>d>=c))};
 let pushTimer=null,pushing=false,again=false;
-function schedulePush(){if(!sync.token)return;clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,2500)}
+function schedulePush(){if(!sync.token)return;clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,2000)}
+// Abgleich: gemeinsame Daten holen, zusammenführen, zurückschreiben; dann das eigene Erinnerungs-Abo melden.
 async function pushNow(){
   if(!sync.token)return;
   if(pushing){again=true;return}
   pushing=true;
   try{
-    const payload={v:1,updated:new Date().toISOString(),tz:'Europe/Berlin',title:S.title,plans:plans(),doctors:docs(),reminderTimes:remT(),sub:sync.sub,meds:S.meds,appts:S.appts,logs:recentLogs()};
-    const content=await seal(CONFIG.encryptionKey,payload);
-    const path=`contents/reminders.enc`;
-    const put=async sha=>api(path,{method:'PUT',body:JSON.stringify({message:'Erinnerungsplan aktualisiert',content:btoa(content),branch:CONFIG.dataBranch,...(sha?{sha}:{})})});
-    let r=await put(sync.sha);
-    if(r.status===409||r.status===422||(r.status===200&&false)){
-      const g=await api(`${path}?ref=${CONFIG.dataBranch}`);sync.sha=g.ok?(await g.json()).sha:null;r=await put(sync.sha);
+    for(let attempt=0;attempt<3;attempt++){
+      const f=await getFile('shared.enc');
+      let remote=null;
+      if(f.text){try{remote=await unlock(S.key,f.text)}catch(e){throw new Error('Die gemeinsamen Daten gehören zu einem anderen Daten-Code. Füge den Daten-Code vom anderen Handy ein.')}}
+      const before=JSON.stringify(S);
+      if(remote){
+        if((remote.u||0)>(S.u||0))for(const k of CONTENT)if(k in remote)S[k]=remote[k];
+        S.logs=mergeLogs(S.logs,remote.logs);
+      }
+      S.logs=pruneLogs(S.logs);
+      if(JSON.stringify(S)!==before){sortMeds();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){};render()}
+      const mine={...Object.fromEntries(CONTENT.map(k=>[k,S[k]])),logs:S.logs};
+      if(remote&&JSON.stringify(mine)===JSON.stringify({...Object.fromEntries(CONTENT.map(k=>[k,remote[k]])),logs:remote.logs}))break;
+      if(await putFile('shared.enc',await lock(S.key,mine),f.sha,'Daten abgeglichen'))break;
+      if(attempt===2)throw new Error('Abgleich fehlgeschlagen, bitte noch einmal versuchen');
     }
-    if(!r.ok){const t=await r.json().catch(()=>({}));throw new Error(r.status===401?'Schlüssel ungültig oder abgelaufen':r.status===404||r.status===403?'Kein Zugriff, prüfe die Rechte des Schlüssels':(t.message||('Fehler '+r.status)))}
-    sync.sha=(await r.json()).content.sha;sync.lastOk=Date.now();sync.lastErr=null;
-  }catch(e){sync.lastErr=e.message==='Failed to fetch'?'keine Internetverbindung':e.message}
+    // Eigenes Gerät beim Erinnerungsdienst anmelden (nur wenn sich etwas geändert hat)
+    const want=JSON.stringify({sub:sync.sub,key:S.key});
+    if(sync.devSent!==want){
+      const path=`reminders/${sync.dev}.enc`;
+      const box=await seal(CONFIG.encryptionKey,{v:2,dev:sync.dev,sub:sync.sub,key:S.key});
+      let sha=await putFile(path,box,sync.devSha,'Gerät angemeldet');
+      if(!sha){sync.devSha=(await getFile(path)).sha;sha=await putFile(path,box,sync.devSha,'Gerät angemeldet')}
+      if(!sha)throw new Error('Gerät konnte nicht angemeldet werden');
+      sync.devSha=sha;sync.devSent=want;
+    }
+    sync.lastOk=Date.now();sync.lastErr=null;
+  }catch(e){sync.lastErr=e.message==='Failed to fetch'||e.message==='Load failed'?'keine Internetverbindung':e.message}
   saveSync();pushing=false;renderRem();
   if(again){again=false;pushNow()}
 }
 async function sendTest(){
   await pushNow();
-  const r=await api('actions/workflows/remind.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs:{mode:'test'}})});
+  const r=await api('actions/workflows/remind.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'main',inputs:{mode:'test',device:sync.dev}})});
   alert(r.ok?'Test gestartet. Die Mitteilung kommt in etwa 1 bis 2 Minuten.':'Test konnte nicht gestartet werden (Fehler '+r.status+'). Prüfe, ob der Schlüssel das Recht „Actions: Read and write“ hat.');
 }
 
 /* ---------- Daten-Code ---------- */
-const toCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,...S}))));
+const toCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,...S,token:sync.token||undefined}))));
 function fromCode(c){
   const d=JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s+/g,'')))));
   if(!Array.isArray(d.meds))throw new Error('Ungültiger Code');
-  S={title:d.title||'Medikamente',plans:d.plans||DEF_PLANS,doctors:d.doctors||{},meds:d.meds,appts:d.appts||[],logs:d.logs||{},reminderTimes:d.reminderTimes||['11:00','22:00']};
-  sortMeds();save();render();
+  S={title:d.title||'Medikamente',plans:d.plans||DEF_PLANS,doctors:d.doctors||{},meds:d.meds,appts:d.appts||[],logs:d.logs||{},reminderTimes:d.reminderTimes||['11:00','22:00'],key:d.key||S.key||newKey(),u:d.u||1};
+  sortMeds();if(d.token&&!sync.token)sync.token=d.token;sync.devSent=null;saveSync();save(false);render();
 }
 
 /* ---------- Bearbeiten ---------- */
@@ -367,19 +400,22 @@ document.addEventListener('click',e=>{
   if(id==='snow')return pushNow();
   if(id==='test')return sendTest();
   const d=e.target.closest('[data-d]');if(d){sel=d.dataset.d;render();return}
-  const t=e.target.closest('[data-k]');if(t){const k=t.dataset.k;S.logs[sel]={...(S.logs[sel]||{}),[k]:!taken(sel,k)};save();render();return}
+  const t=e.target.closest('[data-k]');if(t){const k=t.dataset.k;S.logs[sel]={...(S.logs[sel]||{}),[k]:taken(sel,k)?-Date.now():Date.now()};save(false);render();return}
   const go=e.target.closest('[data-go]');if(go){const m=S.meds.find(x=>x.id===go.dataset.go);if(m)putMed({...m,paused:false,start:ds(new Date())});return}
   const ap=e.target.closest('[data-a]');if(ap){openA(S.appts.find(a=>a.id===ap.dataset.a));return}
   const ed=e.target.closest('[data-e]');if(ed)openEd(S.meds.find(m=>m.id===ed.dataset.e));
 });
 
 load();
+if(!S.key){S.key=newKey();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+if(!sync.dev){sync.dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);saveSync()}
 // Daten-Code im Link (#import=…) übernehmen, wenn das Gerät noch leer ist
 if(location.hash.startsWith('#import=')){const c=location.hash.slice(8);history.replaceState(null,'',location.pathname);
   if(!S.meds.length&&!S.appts.length){try{fromCode(decodeURIComponent(c))}catch(e){}}}
 render();
 setInterval(renderNext,30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(sel<ds(new Date()))sel=ds(new Date());render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(sel<ds(new Date()))sel=ds(new Date());render();pushNow()}});
+pushNow();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(async reg=>{
   // Abo prüfen: Wenn iOS es erneuert hat, neues Abo übernehmen
   try{const s=await reg.pushManager?.getSubscription();if(s&&JSON.stringify(s.toJSON())!==JSON.stringify(sync.sub)){sync.sub=s.toJSON();saveSync();renderRem();pushNow()}}catch(e){}

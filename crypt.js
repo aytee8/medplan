@@ -28,3 +28,17 @@ export async function open(privateJwk, text) {
   const pt = await subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, await aesKey(bits), unb64(box.ct));
   return JSON.parse(dec.decode(pt));
 }
+
+// Gemeinsamer Schlüssel der Handys (steht im Daten-Code) für den Abgleich untereinander.
+export function newKey() { return b64(globalThis.crypto.getRandomValues(new Uint8Array(32))); }
+const rawKey = k => subtle.importKey('raw', unb64(k), 'AES-GCM', false, ['encrypt', 'decrypt']);
+export async function lock(k, obj) {
+  const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+  const ct = await subtle.encrypt({ name: 'AES-GCM', iv }, await rawKey(k), enc.encode(JSON.stringify(obj)));
+  return JSON.stringify({ v: 1, iv: b64(iv), ct: b64(ct) });
+}
+export async function unlock(k, text) {
+  const box = JSON.parse(text);
+  const pt = await subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, await rawKey(k), unb64(box.ct));
+  return JSON.parse(dec.decode(pt));
+}

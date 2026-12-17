@@ -3,8 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import webpush from 'web-push';
-import { open } from '../crypt.js';
-import { due, key } from '../schedule.js';
+import { open, unlock } from '../crypt.js';
+import { due, key, isTaken } from '../schedule.js';
 import { CONFIG } from '../config.js';
 
 const TZ = 'Europe/Berlin';
@@ -42,7 +42,7 @@ export function eventsBetween(plan, from, to) {
       if (at <= from || at > to) return;
       const open = [];
       for (const m of meds) if (due(m, day)) for (const t of m.times)
-        if ((i === R.length - 1 || t <= r) && !logs[day]?.[key(m, t)]) open.push(m.name + (m.dose ? ` (${m.dose})` : ''));
+        if ((i === R.length - 1 || t <= r) && !isTaken(logs[day]?.[key(m, t)])) open.push(m.name + (m.dose ? ` (${m.dose})` : ''));
       if (open.length) out.push({ at, tag: `med-${day}-${r}`, title: `${r} Uhr: Medikamente`, body: [...new Set(open)].join(', ') });
     });
     for (const a of plan.appts || []) {
@@ -72,31 +72,53 @@ function nextEvent(plan, now) {
   return null;
 }
 
-async function main() {
-  const encFile = path.join(DATA, 'reminders.enc');
-  if (!fs.existsSync(encFile)) { console.log('Noch kein Erinnerungsplan hochgeladen.'); return; }
-  const keys = JSON.parse(process.env.MEDPLAN_KEYS);
-  const priv = keys.enc;
-  const plan = await open(priv, fs.readFileSync(encFile, 'utf8'));
-  if (!plan.sub) { console.log('Keine Mitteilungen eingeschaltet.'); return; }
-  webpush.setVapidDetails('mailto:medplan@users.noreply.github.com', CONFIG.vapidPublicKey, keys.vapid);
-
-  const send = async (n) => {
+// Alle angemeldeten Handys mit ihrem Plan laden.
+async function loadDevices(keys) {
+  const dir = path.join(DATA, 'reminders'), out = [];
+  const shared = fs.existsSync(path.join(DATA, 'shared.enc')) ? fs.readFileSync(path.join(DATA, 'shared.enc'), 'utf8') : null;
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.enc')).map(f => path.join(dir, f)) : [];
+  // Alte Einzeldatei nur, solange sich noch kein Handy neu angemeldet hat
+  if (!files.length && fs.existsSync(path.join(DATA, 'reminders.enc'))) files.push(path.join(DATA, 'reminders.enc'));
+  for (const f of files) {
     try {
-      await webpush.sendNotification(plan.sub, JSON.stringify({ title: n.title, body: n.body, tag: n.tag }), { TTL: 3600, urgency: 'high' });
-      console.log('Gesendet:', n.tag);
+      const dev = await open(keys.enc, fs.readFileSync(f, 'utf8'));
+      if (!dev.sub) continue;
+      let plan = dev;
+      if (dev.key) {
+        if (!shared) continue;
+        plan = await unlock(dev.key, shared);
+      }
+      out.push({ id: dev.dev || path.basename(f, '.enc'), sub: dev.sub, plan });
+    } catch (e) { console.log('Konnte', path.basename(f), 'nicht lesen:', e.message); }
+  }
+  return out;
+}
+
+async function main() {
+  const keys = JSON.parse(process.env.MEDPLAN_KEYS);
+  webpush.setVapidDetails('mailto:medplan@users.noreply.github.com', CONFIG.vapidPublicKey, keys.vapid);
+  const devices = await loadDevices(keys);
+  if (!devices.length) { console.log('Kein Handy mit eingeschalteten Mitteilungen.'); return; }
+
+  const send = async (d, n) => {
+    try {
+      await webpush.sendNotification(d.sub, JSON.stringify({ title: n.title, body: n.body, tag: n.tag }), { TTL: 3600, urgency: 'high' });
+      console.log('Gesendet an', d.id + ':', n.tag);
     } catch (e) {
-      console.log('Senden fehlgeschlagen:', e.statusCode || '', e.body || e.message);
+      console.log('Senden an', d.id, 'fehlgeschlagen:', e.statusCode || '', e.body || e.message);
       if (e.statusCode === 404 || e.statusCode === 410) console.log('Das Abo ist abgelaufen. In der App Mitteilungen neu einschalten.');
-      process.exitCode = 1;
+      else process.exitCode = 1;
     }
   };
 
   const now = Date.now();
   if (MODE === 'test') {
-    const nx = nextEvent(plan, now);
-    const when = nx ? new Date(nx.at).toLocaleString('de-DE', { timeZone: TZ, weekday: 'short', hour: '2-digit', minute: '2-digit' }) : null;
-    await send({ tag: 'test', title: '✓ Mitteilungen funktionieren', body: nx ? `Nächste Erinnerung: ${when} Uhr, ${nx.body}` : 'Zurzeit ist keine Erinnerung geplant.' });
+    const only = process.env.DEVICE;
+    for (const d of devices.filter(d => !only || d.id === only)) {
+      const nx = nextEvent(d.plan, now);
+      const when = nx ? new Date(nx.at).toLocaleString('de-DE', { timeZone: TZ, weekday: 'short', hour: '2-digit', minute: '2-digit' }) : null;
+      await send(d, { tag: 'test', title: '✓ Mitteilungen funktionieren', body: nx ? `Nächste Erinnerung: ${when} Uhr, ${nx.body}` : 'Zurzeit ist keine Erinnerung geplant.' });
+    }
     return;
   }
 
@@ -104,14 +126,10 @@ async function main() {
   let state = {};
   try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch {}
   const from = Math.max(state.lastRun || now - 20 * 6e4, now - MAX_LATE_MS);
-  const events = eventsBetween(plan, from, now);
-  for (const ev of events) await send(ev);
-  // Zustand nur schreiben, wenn sich etwas getan hat (oder beim ersten Mal)
-  if (events.length || !state.lastRun) {
-    fs.writeFileSync(stateFile, JSON.stringify({ lastRun: now }) + '\n');
-  } else {
-    console.log('Nichts fällig.');
-  }
+  let sent = 0;
+  for (const d of devices) for (const ev of eventsBetween(d.plan, from, now)) { await send(d, ev); sent++; }
+  if (sent || !state.lastRun) fs.writeFileSync(stateFile, JSON.stringify({ lastRun: now }) + '\n');
+  else console.log('Nichts fällig.');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error(e); process.exit(1); });
