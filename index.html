@@ -29,18 +29,36 @@ h1{font-size:32px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em
 h2.sec{font-size:15px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:30px 4px 10px}
 
 /* Kopf mit Fortschritt */
-.hero{display:flex;align-items:center;gap:16px;margin-bottom:18px}
-.hero .t{flex:1}
-.hero .d{color:var(--mute);font-size:16px;margin-top:4px}
-.ring{width:74px;height:74px;flex:none;position:relative}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:8}
-.ring .bgc{stroke:var(--line)}
-.ring .fg{stroke:var(--good);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;font-weight:800}
+/* Himmel nach Tageszeit */
+.scene{position:relative;border-radius:30px;padding:22px 20px 20px;overflow:hidden;min-height:200px;margin-bottom:16px;color:#3a2a1f;box-shadow:var(--shadow);transition:background .6s}
+.scene[data-tod=morning]{background:linear-gradient(170deg,#ffc9a0 0%,#ffe2c6 50%,#fff1e2 100%)}
+.scene[data-tod=day]{background:linear-gradient(170deg,#a6d8f3 0%,#cfeaf0 55%,#e8f5e9 100%)}
+.scene[data-tod=evening]{background:linear-gradient(170deg,#f0a07e 0%,#c48db0 55%,#7c72b0 100%);color:#fff}
+.scene[data-tod=night]{background:linear-gradient(170deg,#141a35 0%,#26285a 60%,#3a3470 100%);color:#fff}
+.scene .sun{position:absolute;right:120px;top:28px;width:54px;height:54px;border-radius:50%;background:#ffd27a;box-shadow:0 0 40px 12px rgba(255,200,110,.55)}
+.scene[data-tod=morning] .sun{top:70px;background:#ffb46b;box-shadow:0 0 50px 16px rgba(255,170,100,.5)}
+.scene[data-tod=evening] .sun{top:96px;background:#ff9b6b;box-shadow:0 0 50px 18px rgba(255,140,100,.45)}
+.scene[data-tod=night] .sun{background:#f4efd8;box-shadow:0 0 30px 6px rgba(240,235,200,.35);width:40px;height:40px}
+.scene .stars{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.scene[data-tod=night] .stars{opacity:1}
+.scene .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.scene .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px}
+.scene .t{position:relative;z-index:1;max-width:62%}
+.scene h1{font-size:28px}
+.scene .d{opacity:.75;font-size:16px;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pill{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;color:#3a2a1f}
+.plant{position:absolute;right:8px;bottom:6px;width:118px;height:150px;z-index:1}
+.plant .stem{fill:none;stroke:#4f9a5b;stroke-width:5;stroke-linecap:round;stroke-dasharray:90;stroke-dashoffset:90;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.plant .lf,.plant .fl{transform:scale(0);transform-box:fill-box;transition:transform .6s cubic-bezier(.2,1.6,.4,1)}
+.plant .lf.on,.plant .fl.on{transform:scale(1)}
+.plant .fl{transform-origin:center}
+.plant .fl.on{animation:sway 4s ease-in-out infinite .6s}
+@keyframes sway{50%{transform:rotate(6deg)}}
 
 /* Bibelvers */
-.verse{background:var(--surface);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.verse{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 60 60%27%3E%3Cpath d=%27M50 58C50 36 40 20 18 10C30 28 34 42 50 58Z%27 fill=%27%23e0a93b%27 opacity=%27.13%27/%3E%3C/svg%3E") no-repeat right -6px bottom -10px/90px;border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .verse:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--gold)}
 .verse p{margin:0;font-family:"New York",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45}
 .verse small{display:block;margin-top:8px;color:var(--mute);font-size:14px}
@@ -55,6 +73,9 @@ h2.sec{font-size:15px;font-weight:700;color:var(--mute);text-transform:uppercase
 .card .chk{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;transition:background .25s,border-color .25s}
 .card .chk svg{width:24px;height:24px;stroke:#fff;stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30}
 .card .txt{flex:1}
+.card .ic{width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.card .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card.done .ic{opacity:.5}
 .card .txt b{display:block;font-size:19px;font-weight:700;line-height:1.25}
 .card .txt small{display:block;color:var(--mute);font-size:15px;margin-top:2px}
 .card.done{background:var(--goods)}
@@ -122,7 +143,7 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 .pri{background:var(--acc);color:#fff;min-height:44px;border-radius:14px;padding:0 16px;font-weight:600}
 
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;z-index:21;white-space:nowrap}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;z-index:21;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -133,9 +154,20 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 
 <main class="wrap">
 <section class="view" id="v-home">
-  <div class="hero">
-    <div class="t"><h1 id="greet">Hallo</h1><div class="d" id="date"></div></div>
-    <div class="ring" id="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="bgc" cx="40" cy="40" r="34"/><circle class="fg" id="ringfg" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="213.6"/></svg><b id="ringt"></b></div>
+  <div class="scene" id="scene" data-tod="day">
+    <div class="sun"></div><div class="stars"><i style="left:8%;top:12%;animation-delay:0s"></i><i style="left:22%;top:30%;animation-delay:1.2s"></i><i style="left:35%;top:8%;animation-delay:0.6s"></i><i style="left:48%;top:22%;animation-delay:2s"></i><i style="left:60%;top:10%;animation-delay:1.5s"></i><i style="left:14%;top:48%;animation-delay:0.3s"></i><i style="left:42%;top:40%;animation-delay:2.4s"></i><i style="left:70%;top:26%;animation-delay:0.9s"></i><i style="left:28%;top:60%;animation-delay:1.8s"></i><i style="left:55%;top:52%;animation-delay:0.2s"></i></div>
+    <svg class="hills" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q80 10 170 34 T400 26 V70 H0Z" fill="#8cc79a" opacity=".45"/><path d="M0 56 Q110 30 230 50 T400 46 V70 H0Z" fill="#6fb383" opacity=".6"/></svg>
+    <svg class="plant" id="plant" viewBox="0 0 120 150" aria-hidden="true">
+      <path class="stem" id="stem" d="M60 118 C58 98 64 82 60 62 C57 50 60 42 60 34"/>
+      <path class="lf" data-t=".2" style="transform-origin:100% 100%" d="M59 104 C44 104 34 94 32 84 C46 82 56 90 59 104Z" fill="#6cc07c"/>
+      <path class="lf" data-t=".4" style="transform-origin:0% 100%" d="M61 90 C76 90 86 80 88 70 C74 68 64 76 61 90Z" fill="#5bb06d"/>
+      <path class="lf" data-t=".6" style="transform-origin:100% 100%" d="M59 72 C46 72 38 63 36 54 C48 53 56 60 59 72Z" fill="#6cc07c"/>
+      <path class="lf" data-t=".8" style="transform-origin:0% 100%" d="M61 56 C73 56 80 48 82 40 C70 39 63 46 61 56Z" fill="#5bb06d"/>
+      <g class="fl" data-t="1"><g fill="#ff9fb5"><ellipse cx="60" cy="22" rx="7" ry="11" transform="rotate(0 60 32)"/><ellipse cx="60" cy="22" rx="7" ry="11" transform="rotate(60 60 32)"/><ellipse cx="60" cy="22" rx="7" ry="11" transform="rotate(120 60 32)"/><ellipse cx="60" cy="22" rx="7" ry="11" transform="rotate(180 60 32)"/><ellipse cx="60" cy="22" rx="7" ry="11" transform="rotate(240 60 32)"/><ellipse cx="60" cy="22" rx="7" ry="11" transform="rotate(300 60 32)"/></g><circle cx="60" cy="32" r="7" fill="#ffd15c"/></g>
+      <path d="M38 118 H82 L77 146 H43Z" fill="#d9825b"/><rect x="34" y="112" width="52" height="10" rx="4" fill="#c56f4a"/>
+    </svg>
+    <div class="t"><h1 id="greet">Hallo</h1><div class="d" id="date"></div>
+      <div class="pills"><span class="pill" id="prog"></span><span class="pill" id="streak" hidden></span></div></div>
   </div>
   <div id="welcome" hidden>
     <div class="box"><p><b>Willkommen!</b> Kopiere den Daten-Code und tippe auf <b>Aus Zwischenablage einfügen</b>. Oder lege unter <b>Verwalten</b> selbst Medikamente an.</p>
@@ -271,16 +303,19 @@ let wasAllDone=null;
 function renderHome(){
   const now=new Date(),day=ds(now),h=now.getHours(),nowT=pad(h)+':'+pad(now.getMinutes());
   const who=person();
-  $('greet').textContent=(h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend')+(who?', '+who:'');
+  $('greet').textContent=(h>=5&&h<11?'Guten Morgen':h>=18&&h<23?'Guten Abend':'Hallo')+(who?', '+who:'');
   $('date').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
   const [vt,vr]=verseOfDay(day);
   $('verse').innerHTML=`<p>„${esc(vt)}“</p><small>${esc(vr)}</small>`;
   $('welcome').hidden=!!(S.meds.length||S.appts.length);
 
   const items=todayItems(day),done=items.filter(i=>taken(day,i.k)).length;
-  const C=213.6;$('ringfg').style.strokeDashoffset=items.length?C*(1-done/items.length):C;
-  $('ringt').textContent=items.length?`${done}/${items.length}`:'';
-  $('ring').style.visibility=items.length?'visible':'hidden';
+  $('scene').dataset.tod=h>=5&&h<11?'morning':h>=11&&h<17?'day':h>=17&&h<21?'evening':'night';
+  $('prog').textContent=items.length?(done===items.length?'✓ Alles erledigt':`${done} von ${items.length} erledigt`):'Heute frei';
+  const frac=items.length?done/items.length:.8;
+  $('stem').style.strokeDashoffset=90*(1-Math.max(.12,frac));
+  document.querySelectorAll('#plant [data-t]').forEach(e=>e.classList.toggle('on',frac>=+e.dataset.t-1e-9));
+  const st=streak(day);$('streak').hidden=st<2;$('streak').textContent=`🌿 ${st} Tage in Folge`;
 
   let html='';
   if(!items.length){html=S.meds.length?`<div class="nothing">Heute ist nichts einzunehmen. Genieß den Tag!</div>`:''}
@@ -293,12 +328,12 @@ function renderHome(){
         const dn=taken(day,i.k),sub=[i.m.dose,doseNo(i.m,day)].filter(Boolean).join(' · ');
         html+=`<button class="card ${dn?'done':''} ${!dn&&t<=nowT?'due':''}" data-k="${esc(i.k)}" aria-pressed="${dn}" aria-label="${esc(i.m.name)}${dn?', erledigt':''}">
 <span class="chk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-<span class="txt"><b>${esc(i.m.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;
+<span class="txt"><b>${esc(i.m.name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${icon(i.m)}</button>`;
       }
       html+='</div>';
     }
     const all=done===items.length;
-    if(all)html=`<div class="allok ${wasAllDone===false?'show':''}"><div class="big">🎉</div><b>Alles erledigt für heute!</b><span>${esc(praise(day))}</span></div>`+html;
+    if(all)html=`<div class="allok ${wasAllDone===false?'show':''}"><div class="big">🎉</div><b>Alles erledigt für heute!</b><span>${esc(milestone(streak(day))||praise(day))}</span></div>`+html;
     wasAllDone=all;
   }
   $('today').innerHTML=html;
@@ -311,6 +346,24 @@ function renderHome(){
     return`<div class="appt"><div class="cal"><b>${d.getDate()}</b><span>${d.toLocaleDateString('de-DE',{month:'short'}).replace('.','')}</span></div>
 <div class="x"><b>${esc(a.kind)} bei ${esc(D[a.plan]||a.plan)}</b><small>${rel?`<span class="soon">${rel}</span> · `:''}${esc(d.toLocaleDateString('de-DE',{weekday:'long'}))}${a.time?', '+esc(a.time)+' Uhr':''}</small>${a.note?`<small>${esc(a.note)}</small>`:''}</div></div>`}).join('');
 }
+const ICONS={
+  drop:['#4f8fd6','<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'],
+  tab:['#d9779c','<circle cx="12" cy="12" r="8"/><path d="M7 12h10"/>'],
+  spoon:['#d39a2c','<ellipse cx="12" cy="7" rx="4" ry="5"/><path d="M12 12v9"/>'],
+  cap:['#3fa776','<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.7 8.8l4.6 6.4"/>'],
+  vial:['#e8775a','<path d="M9 3h6M10 3v6l-4 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-9V3"/><path d="M7.5 15h9"/>'],
+  sun:['#e0a93b','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>']};
+function icon(m){const t=(m.name+' '+(m.dose||'')).toLowerCase();
+  const k=/tropfen|drops/.test(t)?'drop':/tablette|dragee/.test(t)?'tab':/löffel|pulver|kreatin/.test(t)?'spoon':/einnahmeplan|ampull|spritze|dosis/.test(t)?'vial':/vitamin d|ie\b/.test(t)?'sun':'cap';
+  const [c,p]=ICONS[k];return`<span class="ic" style="--c:${c}" aria-hidden="true"><svg viewBox="0 0 24 24">${p}</svg></span>`}
+// Tage in Folge, an denen alles abgehakt war (Tage ohne Medikamente zählen nicht und unterbrechen nicht)
+function streak(today){
+  const full=d=>{const it=todayItems(d);return it.length?it.every(i=>taken(d,i.k)):null};
+  let n=full(today)?1:0;const d=pd(today);
+  for(let i=0;i<400;i++){d.setDate(d.getDate()-1);const r=full(ds(d));if(r===null)continue;if(!r)break;n++}
+  return n;
+}
+const milestone=n=>({3:'🏅 3 Tage in Folge geschafft!',7:'🏅 Eine ganze Woche geschafft!',14:'🏅 Zwei Wochen am Stück, großartig!',30:'🏆 30 Tage in Folge, wunderbar!',50:'🏆 50 Tage in Folge!',100:'👑 100 Tage in Folge!'})[n]||'';
 const PRAISE=['Großartig gemacht!','Du kümmerst dich gut um dich.','Stark! Weiter so.','Ein Schritt mehr in Richtung Gesundheit.','Sehr gut, Gott segne deinen Tag!','Wunderbar, das hast du geschafft.'];
 const praise=day=>PRAISE[[...day].reduce((h,c)=>h+c.charCodeAt(0),0)%PRAISE.length];
 
