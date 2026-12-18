@@ -194,6 +194,7 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
   <h2 class="sec">Einstellungen</h2>
   <div class="box">
     <label class="switch" style="margin:0;font-weight:400"><span>Ton beim Abhaken</span><input type="checkbox" id="snd" style="width:auto;min-height:0" switch></label>
+    <label class="switch" style="margin:8px 0 0;font-weight:400"><span>„Gott für deine Gesundheit danken“ bei jeder Einnahme</span><input type="checkbox" id="thx" style="width:auto;min-height:0" switch></label>
   </div>
   <h2 class="sec">Daten</h2>
   <div class="box"><p class="small">Mit dem Daten-Code richtest du die App auf einem weiteren Handy ein. Danach werden Änderungen und Abhaken zwischen den Handys abgeglichen. Der Code enthält auch den GitHub-Schlüssel, gib ihn also nur an Menschen, denen du vertraust.</p>
@@ -297,7 +298,9 @@ $('tab-manage').onclick=()=>show('manage');
 function todayItems(day){
   const it=[];
   for(const m of S.meds)if(due(m,day))for(const t of m.times)it.push({m,t,k:key(m,t)});
-  return it.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:planOf(a.m)<planOf(b.m)?-1:1);
+  // Zu jeder Einnahmezeit ein kleiner Dank-Moment
+  if(S.thanks!==false)for(const t of new Set(it.map(i=>i.t)))it.push({m:THANKS,t,k:'thanks@'+t,thanks:true});
+  return it.sort((a,b)=>a.t!==b.t?(a.t<b.t?-1:1):a.thanks?1:b.thanks?-1:planOf(a.m)<planOf(b.m)?-1:1);
 }
 let wasAllDone=null;
 function renderHome(){
@@ -346,14 +349,16 @@ function renderHome(){
     return`<div class="appt"><div class="cal"><b>${d.getDate()}</b><span>${d.toLocaleDateString('de-DE',{month:'short'}).replace('.','')}</span></div>
 <div class="x"><b>${esc(a.kind)} bei ${esc(D[a.plan]||a.plan)}</b><small>${rel?`<span class="soon">${rel}</span> · `:''}${esc(d.toLocaleDateString('de-DE',{weekday:'long'}))}${a.time?', '+esc(a.time)+' Uhr':''}</small>${a.note?`<small>${esc(a.note)}</small>`:''}</div></div>`}).join('');
 }
+const THANKS={id:'thanks',name:'Gott für deine Gesundheit danken',dose:'Ein kurzer Moment der Dankbarkeit',plan:'thanks'};
 const ICONS={
+  heart:['#e0a93b','<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'],
   drop:['#4f8fd6','<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'],
   tab:['#d9779c','<circle cx="12" cy="12" r="8"/><path d="M7 12h10"/>'],
   spoon:['#d39a2c','<ellipse cx="12" cy="7" rx="4" ry="5"/><path d="M12 12v9"/>'],
   cap:['#3fa776','<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.7 8.8l4.6 6.4"/>'],
   vial:['#e8775a','<path d="M9 3h6M10 3v6l-4 9a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-9V3"/><path d="M7.5 15h9"/>'],
   sun:['#e0a93b','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>']};
-function icon(m){const t=(m.name+' '+(m.dose||'')).toLowerCase();
+function icon(m){if(m.id==='thanks'){const [c,p]=ICONS.heart;return`<span class="ic" style="--c:${c}" aria-hidden="true"><svg viewBox="0 0 24 24">${p}</svg></span>`}const t=(m.name+' '+(m.dose||'')).toLowerCase();
   const k=/tropfen|drops/.test(t)?'drop':/tablette|dragee/.test(t)?'tab':/löffel|pulver|kreatin/.test(t)?'spoon':/einnahmeplan|ampull|spritze|dosis/.test(t)?'vial':/vitamin d|ie\b/.test(t)?'sun':'cap';
   const [c,p]=ICONS[k];return`<span class="ic" style="--c:${c}" aria-hidden="true"><svg viewBox="0 0 24 24">${p}</svg></span>`}
 // Tage in Folge, an denen alles abgehakt war (Tage ohne Medikamente zählen nicht und unterbrechen nicht)
@@ -372,7 +377,7 @@ function renderManage(){
   const day=ds(new Date()),D=docs();
   const list=S.appts.filter(a=>a.date>=day).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1);
   $('al').innerHTML=list.length?list.map(a=>{const d=pd(a.date);return`<div class="appt"><div class="cal"><b>${d.getDate()}</b><span>${d.toLocaleDateString('de-DE',{month:'short'}).replace('.','')}</span></div><div class="x"><b>${esc(a.kind)} bei ${esc(D[a.plan]||a.plan)}</b><small>${esc(d.toLocaleDateString('de-DE',{weekday:'long'}))}${d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''}${a.time?', '+esc(a.time)+' Uhr':''}</small>${a.note?`<small>${esc(a.note)}</small>`:''}</div><button class="btn" data-a="${esc(a.id)}">Ändern</button></div>`}).join(''):'<div class="box small">Kein Termin eingetragen.</div>';
-  $('snd').checked=prefs.sound!==false;
+  $('snd').checked=prefs.sound!==false;$('thx').checked=S.thanks!==false;
   renderRem();
 }
 function render(){
@@ -484,7 +489,7 @@ async function putFile(path,text,sha,msg){
   if(!r.ok)throw new Error(errText(r,await r.json().catch(()=>null)));
   return(await r.json()).content.sha;
 }
-const CONTENT=['title','plans','doctors','meds','appts','reminderTimes','u'];
+const CONTENT=['title','plans','doctors','meds','appts','reminderTimes','thanks','u'];
 const pruneLogs=l=>{const lim=new Date();lim.setDate(lim.getDate()-60);const c=ds(lim);return Object.fromEntries(Object.entries(l).filter(([d])=>d>=c))};
 let pushTimer=null,pushing=false,again=false;
 function schedulePush(){if(!sync.token)return;clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,2000)}
@@ -578,6 +583,7 @@ $('dimp').onclick=()=>{$('ccode').value='';$('cdl').showModal()};
 $('cc').onclick=()=>$('cdl').close();
 $('cf').onsubmit=e=>{e.preventDefault();try{fromCode($('ccode').value);$('cdl').close()}catch(x){alert('Der Code ist ungültig oder unvollständig.')}};
 $('dexp').onclick=async()=>{const c=toCode();try{await navigator.clipboard.writeText(c);alert('Daten-Code kopiert.')}catch(e){prompt('Daten-Code:',c)}};
+$('thx').onchange=e=>{S.thanks=e.target.checked;save();render()};
 $('snd').onchange=e=>{prefs.sound=e.target.checked;try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(x){};if(prefs.sound)tone([659.25,987.77],.08,.55)};
 
 document.addEventListener('click',e=>{
