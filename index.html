@@ -222,11 +222,12 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
   <h2 class="sec">Erinnerungen</h2>
   <div class="box" id="r1"></div>
   <div class="box" id="r2"></div>
-  <h2 class="sec">Bilder</h2>
+  <div id="psec" hidden><h2 class="sec">Bilder</h2>
   <div class="box"><p class="small">Diese Bilder erscheinen oben auf der Startseite, jeden Tag ein anderes. Ein Tipp aufs Bild zeigt das nächste. Sie werden verschlüsselt gespeichert und nur mit euren Handys geteilt.</p>
   <div class="thumbs" id="thumbs"></div>
   <label class="btn pri" style="display:inline-flex;align-items:center;margin:6px 0 0;cursor:pointer">+ Bilder hinzufügen<input type="file" id="pin" accept="image/*" multiple hidden></label>
-  <p class="small" id="pstat" style="margin:8px 0 0"></p></div>
+  <p class="small" id="pstat" style="margin:8px 0 0"></p>
+  <p class="small" style="margin:8px 0 0">Dieser Bereich ist nur auf diesem Handy sichtbar. Auf anderen Handys erscheinen nur die Bilder selbst, neue zuerst.</p></div></div>
   <h2 class="sec">Einstellungen</h2>
   <div class="box">
     <label class="switch" style="margin:0;font-weight:400"><span>Ton beim Abhaken</span><input type="checkbox" id="snd" style="width:auto;min-height:0" switch></label>
@@ -235,7 +236,7 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
   <h2 class="sec">Daten</h2>
   <div class="box"><p class="small">Mit dem Daten-Code richtest du die App auf einem weiteren Handy ein. Danach werden Änderungen und Abhaken zwischen den Handys abgeglichen. Der Code enthält auch den GitHub-Schlüssel, gib ihn also nur an Menschen, denen du vertraust.</p>
   <div class="row2"><button class="btn" id="dexp">Daten-Code kopieren</button><button class="btn" id="dimp">Daten-Code einfügen</button></div></div>
-  <p class="small" style="text-align:center;margin-top:18px">Version 5</p>
+  <p class="small" id="ver" style="text-align:center;margin-top:18px;user-select:none;-webkit-user-select:none">Version 6</p>
 </section>
 </main>
 
@@ -416,7 +417,7 @@ function renderManage(){
   const day=ds(new Date()),D=docs();
   const list=S.appts.filter(a=>a.date>=day).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1);
   $('al').innerHTML=list.length?list.map(a=>{const d=pd(a.date);return`<div class="appt"><div class="cal"><b>${d.getDate()}</b><span>${d.toLocaleDateString('de-DE',{month:'short'}).replace('.','')}</span></div><div class="x"><b>${esc(a.kind)} bei ${esc(D[a.plan]||a.plan)}</b><small>${esc(d.toLocaleDateString('de-DE',{weekday:'long'}))}${d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''}${a.time?', '+esc(a.time)+' Uhr':''}</small>${a.note?`<small>${esc(a.note)}</small>`:''}</div><button class="btn" data-a="${esc(a.id)}">Ändern</button></div>`}).join(''):'<div class="box small">Kein Termin eingetragen.</div>';
-  renderThumbs();
+  $('psec').hidden=!prefs.photoAdmin;if(prefs.photoAdmin)renderThumbs();
   $('snd').checked=prefs.sound!==false;$('thx').checked=S.thanks!==false;
   renderRem();
 }
@@ -630,7 +631,11 @@ async function syncPhotos(){
 let photoIdx=null;
 async function renderPhoto(day){
   const list=S.photos||[];
-  if(photoIdx===null&&list.length){let h=0;for(const c of day)h=(h*31+c.charCodeAt(0))>>>0;photoIdx=h%list.length}
+  if(list.length){
+    const seen=prefs.seen||[],fresh=list.findIndex(p=>!seen.includes(p.id));
+    if(fresh>=0&&!prefs.photoAdmin){photoIdx=fresh;prefs.seen=list.map(p=>p.id);savePrefs()}
+    else if(photoIdx===null){let h=0;for(const c of day)h=(h*31+c.charCodeAt(0))>>>0;photoIdx=h%list.length}
+  }
   const u=list.length?await photoUrl(list[(photoIdx%=list.length)].id):null;
   $('scene').dataset.photo=u?'1':'0';
   if(u&&$('photoimg').src!==u)$('photoimg').src=u;
@@ -683,7 +688,10 @@ $('cc').onclick=()=>$('cdl').close();
 $('cf').onsubmit=e=>{e.preventDefault();try{fromCode($('ccode').value);$('cdl').close()}catch(x){alert('Der Code ist ungültig oder unvollständig.')}};
 $('dexp').onclick=async()=>{const c=toCode();try{await navigator.clipboard.writeText(c);alert('Daten-Code kopiert.')}catch(e){prompt('Daten-Code:',c)}};
 $('thx').onchange=e=>{S.thanks=e.target.checked;save();render()};
-$('snd').onchange=e=>{prefs.sound=e.target.checked;try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(x){};if(prefs.sound)tone([659.25,987.77],.08,.55)};
+const savePrefs=()=>{try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(x){}};
+let verTaps=0,verT;
+$('ver').onclick=()=>{clearTimeout(verT);verT=setTimeout(()=>verTaps=0,1500);if(++verTaps>=5){verTaps=0;prefs.photoAdmin=!prefs.photoAdmin;savePrefs();renderManage();toast(prefs.photoAdmin?'Bilder-Verwaltung eingeschaltet':'Bilder-Verwaltung ausgeblendet');if(prefs.photoAdmin)$('psec').scrollIntoView({behavior:'smooth'})}};
+$('snd').onchange=e=>{prefs.sound=e.target.checked;savePrefs();if(prefs.sound)tone([659.25,987.77],.08,.55)};
 
 document.addEventListener('click',e=>{
   const id=e.target.id;
