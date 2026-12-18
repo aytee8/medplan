@@ -23,33 +23,33 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-s
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 110px)}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 110px)}
 .view[hidden]{display:none}
 h1{font-size:32px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em}
 h2.sec{font-size:15px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:30px 4px 10px}
 
 /* Kopf mit Fortschritt */
 /* Himmel nach Tageszeit */
-.scene{position:relative;border-radius:30px;padding:22px 20px 20px;overflow:hidden;min-height:200px;margin-bottom:16px;color:#3a2a1f;box-shadow:var(--shadow);transition:background .6s}
+.scene{position:relative;border-radius:28px;padding:22px 20px 20px;overflow:hidden;margin-bottom:6px;color:#3a2a1f;box-shadow:var(--shadow);transition:background .6s}
 .scene[data-tod=morning]{background:linear-gradient(170deg,#ffc9a0 0%,#ffe2c6 50%,#fff1e2 100%)}
 .scene[data-tod=day]{background:linear-gradient(170deg,#a6d8f3 0%,#cfeaf0 55%,#e8f5e9 100%)}
 .scene[data-tod=evening]{background:linear-gradient(170deg,#f0a07e 0%,#c48db0 55%,#7c72b0 100%);color:#fff}
 .scene[data-tod=night]{background:linear-gradient(170deg,#141a35 0%,#26285a 60%,#3a3470 100%);color:#fff}
-.scene .sun{position:absolute;right:120px;top:28px;width:54px;height:54px;border-radius:50%;background:#ffd27a;box-shadow:0 0 40px 12px rgba(255,200,110,.55)}
-.scene[data-tod=morning] .sun{top:70px;background:#ffb46b;box-shadow:0 0 50px 16px rgba(255,170,100,.5)}
-.scene[data-tod=evening] .sun{top:96px;background:#ff9b6b;box-shadow:0 0 50px 18px rgba(255,140,100,.45)}
-.scene[data-tod=night] .sun{background:#f4efd8;box-shadow:0 0 30px 6px rgba(240,235,200,.35);width:40px;height:40px}
+.scene .sun{position:absolute;right:104px;top:20px;width:40px;height:40px;border-radius:50%;background:#ffd27a;box-shadow:0 0 40px 12px rgba(255,200,110,.55)}
+.scene[data-tod=morning] .sun{top:56px;background:#ffb46b;box-shadow:0 0 50px 16px rgba(255,170,100,.5)}
+.scene[data-tod=evening] .sun{top:74px;background:#ff9b6b;box-shadow:0 0 50px 18px rgba(255,140,100,.45)}
+.scene[data-tod=night] .sun{background:#f4efd8;box-shadow:0 0 30px 6px rgba(240,235,200,.35);width:32px;height:32px}
 .scene .stars{position:absolute;inset:0;opacity:0;transition:opacity .6s}
 .scene[data-tod=night] .stars{opacity:1}
 .scene .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
 @keyframes tw{50%{opacity:.25}}
-.scene .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px}
+.scene .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:50px}
 .scene .t{position:relative;z-index:1;max-width:62%}
-.scene h1{font-size:28px}
+.scene h1{font-size:25px}
 .scene .d{opacity:.75;font-size:16px;margin-top:4px}
-.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .pill{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;color:#3a2a1f}
-.plant{position:absolute;right:8px;bottom:6px;width:118px;height:150px;z-index:1}
+.plant{position:absolute;right:6px;bottom:0;width:86px;height:110px;z-index:1}
 .plant .stem{fill:none;stroke:#4f9a5b;stroke-width:5;stroke-linecap:round;stroke-dasharray:90;stroke-dashoffset:90;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
 .plant .lf,.plant .fl{transform:scale(0);transform-box:fill-box;transition:transform .6s cubic-bezier(.2,1.6,.4,1)}
 .plant .lf.on,.plant .fl.on{transform:scale(1)}
@@ -58,6 +58,23 @@ h2.sec{font-size:15px;font-weight:700;color:var(--mute);text-transform:uppercase
 @keyframes sway{50%{transform:rotate(6deg)}}
 
 /* Bild des Tages */
+.scene{padding:0!important;display:flex;flex-direction:column;cursor:default}
+.scene .top{position:relative;min-height:150px;padding:18px 18px 12px}
+.scene .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;transition:opacity .35s}
+.scene .bg.fade{opacity:0}
+.scene .shade{position:absolute;inset:0;display:none;background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.08) 38%,rgba(0,0,0,.1) 55%,rgba(0,0,0,.6) 100%)}
+.scene[data-photo="1"]{color:#fff;cursor:pointer}
+.scene[data-photo="1"] .bg,.scene[data-photo="1"] .shade{display:block}
+.scene[data-photo="1"] .sun,.scene[data-photo="1"] .stars,.scene[data-photo="1"] .hills,.scene[data-photo="1"] .plant{display:none}
+.scene[data-photo="1"] .top{min-height:170px}
+.scene[data-photo="1"] h1,.scene[data-photo="1"] .d{text-shadow:0 1px 12px rgba(0,0,0,.45)}
+.sverse{position:relative;z-index:1;margin:0 10px 10px;padding:10px 14px;border-radius:20px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#2a2420}
+.scene[data-tod=evening] .sverse,.scene[data-tod=night] .sverse,.scene[data-photo="1"] .sverse{background:rgba(15,15,30,.38);color:#fff}
+.sverse p{margin:0;font-family:"New York",Georgia,"Times New Roman",serif;font-size:16px;line-height:1.38}
+.sverse small{display:block;margin-top:6px;opacity:.75;font-size:13px;font-weight:600}
+.scene .cnt{position:absolute;right:16px;top:16px;z-index:2;background:rgba(0,0,0,.35);color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+.scene .cnt:empty{display:none}
+
 .photo{margin:0 0 16px;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);position:relative;background:var(--surface);aspect-ratio:4/3;cursor:pointer}
 .photo img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .4s}
 .photo img.fade{opacity:0}
@@ -75,7 +92,7 @@ h2.sec{font-size:15px;font-weight:700;color:var(--mute);text-transform:uppercase
 
 /* Medikamente heute */
 .group{margin-top:6px}
-.ghead{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 10px}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 8px}
 .ghead b{font-size:20px;font-weight:800}
 .ghead span{color:var(--mute);font-size:15px}
 .card{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--surface);border-radius:var(--r);padding:16px 18px;margin-bottom:10px;box-shadow:var(--shadow);min-height:76px;transition:background .3s,transform .15s}
@@ -164,7 +181,9 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
 
 <main class="wrap">
 <section class="view" id="v-home">
-  <div class="scene" id="scene" data-tod="day">
+  <div class="scene" id="scene" data-tod="day" data-photo="0">
+    <img class="bg" id="photoimg" alt=""><div class="shade"></div>
+    <div class="top">
     <div class="sun"></div><div class="stars"><i style="left:8%;top:12%;animation-delay:0s"></i><i style="left:22%;top:30%;animation-delay:1.2s"></i><i style="left:35%;top:8%;animation-delay:0.6s"></i><i style="left:48%;top:22%;animation-delay:2s"></i><i style="left:60%;top:10%;animation-delay:1.5s"></i><i style="left:14%;top:48%;animation-delay:0.3s"></i><i style="left:42%;top:40%;animation-delay:2.4s"></i><i style="left:70%;top:26%;animation-delay:0.9s"></i><i style="left:28%;top:60%;animation-delay:1.8s"></i><i style="left:55%;top:52%;animation-delay:0.2s"></i></div>
     <svg class="hills" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q80 10 170 34 T400 26 V70 H0Z" fill="#8cc79a" opacity=".45"/><path d="M0 56 Q110 30 230 50 T400 46 V70 H0Z" fill="#6fb383" opacity=".6"/></svg>
     <svg class="plant" id="plant" viewBox="0 0 120 150" aria-hidden="true">
@@ -178,14 +197,15 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
     </svg>
     <div class="t"><h1 id="greet">Hallo</h1><div class="d" id="date"></div>
       <div class="pills"><span class="pill" id="prog"></span><span class="pill" id="streak" hidden></span></div></div>
+    </div>
+    <div class="sverse" id="verse"></div>
+    <span class="cnt" id="photocap"></span>
   </div>
   <div id="welcome" hidden>
     <div class="box"><p><b>Willkommen!</b> Kopiere den Daten-Code und tippe auf <b>Aus Zwischenablage einfügen</b>. Oder lege unter <b>Verwalten</b> selbst Medikamente an.</p>
     <textarea id="wcode" aria-label="Daten-Code" placeholder="Daten-Code einfügen"></textarea>
     <div class="row2" style="margin-top:8px"><button class="btn pri" id="wpaste">Aus Zwischenablage einfügen</button><button class="btn" id="wimp">Übernehmen</button></div></div>
   </div>
-  <figure class="photo" id="photo" hidden><img id="photoimg" alt="Bild des Tages"><figcaption id="photocap"></figcaption></figure>
-  <div class="verse" id="verse"></div>
   <div id="today"></div>
   <h2 class="sec" id="apph">Nächste Termine</h2>
   <div id="happts"></div>
@@ -331,7 +351,8 @@ function renderHome(){
 
   const items=todayItems(day),done=items.filter(i=>taken(day,i.k)).length;
   $('scene').dataset.tod=h>=5&&h<11?'morning':h>=11&&h<17?'day':h>=17&&h<21?'evening':'night';
-  $('prog').textContent=items.length?(done===items.length?'✓ Alles erledigt':`${done} von ${items.length} erledigt`):'Heute frei';
+  const stg=!items.length?'':done===items.length?'🌸 ':done/items.length>=.5?'🌿 ':'🌱 ';
+  $('prog').textContent=items.length?stg+(done===items.length?'Alles erledigt':`${done} von ${items.length} erledigt`):'Heute frei';
   const frac=items.length?done/items.length:.8;
   $('stem').style.strokeDashoffset=90*(1-Math.max(.12,frac));
   document.querySelectorAll('#plant [data-t]').forEach(e=>e.classList.toggle('on',frac>=+e.dataset.t-1e-9));
@@ -608,16 +629,13 @@ async function syncPhotos(){
 let photoIdx=null;
 async function renderPhoto(day){
   const list=S.photos||[];
-  if(!list.length){$('photo').hidden=true;return}
-  if(photoIdx===null){let h=0;for(const c of day)h=(h*31+c.charCodeAt(0))>>>0;photoIdx=h%list.length}
-  photoIdx%=list.length;
-  const u=await photoUrl(list[photoIdx].id);
-  if(!u){$('photo').hidden=true;return}
-  $('photo').hidden=false;
-  if($('photoimg').src!==u)$('photoimg').src=u;
-  $('photocap').textContent=list.length>1?`${photoIdx+1} / ${list.length}`:'';
+  if(photoIdx===null&&list.length){let h=0;for(const c of day)h=(h*31+c.charCodeAt(0))>>>0;photoIdx=h%list.length}
+  const u=list.length?await photoUrl(list[(photoIdx%=list.length)].id):null;
+  $('scene').dataset.photo=u?'1':'0';
+  if(u&&$('photoimg').src!==u)$('photoimg').src=u;
+  $('photocap').textContent=u&&list.length>1?`${photoIdx+1} / ${list.length}`:'';
 }
-$('photo').onclick=()=>{const l=S.photos||[];if(l.length<2)return;const im=$('photoimg');im.classList.add('fade');setTimeout(()=>{photoIdx=(photoIdx+1)%l.length;renderPhoto(ds(new Date())).then(()=>im.classList.remove('fade'))},250)};
+$('scene').onclick=e=>{const l=S.photos||[];if(l.length<2||e.target.closest('.pill'))return;const im=$('photoimg');im.classList.add('fade');setTimeout(()=>{photoIdx=(photoIdx+1)%l.length;renderPhoto(ds(new Date())).then(()=>im.classList.remove('fade'))},200)};
 $('pin').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addPhotos(f)};
 async function renderThumbs(){
   const l=S.photos||[];
