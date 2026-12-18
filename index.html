@@ -30,7 +30,7 @@ h2.sec{font-size:15px;font-weight:700;color:var(--mute);text-transform:uppercase
 
 /* Kopf mit Fortschritt */
 /* Himmel nach Tageszeit */
-.scene{position:relative;border-radius:28px;padding:22px 20px 20px;overflow:hidden;margin-bottom:6px;color:#3a2a1f;box-shadow:var(--shadow);transition:background .6s}
+.scene{position:relative;border-radius:28px;padding:22px 20px 20px;overflow:hidden;margin-bottom:8px;color:#3a2a1f;box-shadow:var(--shadow);transition:background .6s}
 .scene[data-tod=morning]{background:linear-gradient(170deg,#ffc9a0 0%,#ffe2c6 50%,#fff1e2 100%)}
 .scene[data-tod=day]{background:linear-gradient(170deg,#a6d8f3 0%,#cfeaf0 55%,#e8f5e9 100%)}
 .scene[data-tod=evening]{background:linear-gradient(170deg,#f0a07e 0%,#c48db0 55%,#7c72b0 100%);color:#fff}
@@ -66,12 +66,11 @@ h2.sec{font-size:15px;font-weight:700;color:var(--mute);text-transform:uppercase
 .scene[data-photo="1"]{color:#fff;cursor:pointer}
 .scene[data-photo="1"] .bg,.scene[data-photo="1"] .shade{display:block}
 .scene[data-photo="1"] .sun,.scene[data-photo="1"] .stars,.scene[data-photo="1"] .hills,.scene[data-photo="1"] .plant{display:none}
-.scene[data-photo="1"] .top{min-height:170px}
+.scene[data-photo="1"] .top{min-height:210px}
 .scene[data-photo="1"] h1,.scene[data-photo="1"] .d{text-shadow:0 1px 12px rgba(0,0,0,.45)}
-.sverse{position:relative;z-index:1;margin:0 10px 10px;padding:10px 14px;border-radius:20px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#2a2420}
-.scene[data-tod=evening] .sverse,.scene[data-tod=night] .sverse,.scene[data-photo="1"] .sverse{background:rgba(15,15,30,.38);color:#fff}
-.sverse p{margin:0;font-family:"New York",Georgia,"Times New Roman",serif;font-size:16px;line-height:1.38}
-.sverse small{display:block;margin-top:6px;opacity:.75;font-size:13px;font-weight:600}
+.sverse{margin:2px 8px 4px;padding:6px 0 6px 12px;border-left:3px solid var(--gold);color:var(--mute)}
+.sverse p{margin:0;font-family:"New York",Georgia,"Times New Roman",serif;font-style:italic;font-size:14px;line-height:1.35;color:var(--ink);opacity:.8}
+.sverse small{font-family:-apple-system,system-ui,sans-serif;color:var(--mute);font-size:12px;font-weight:600;margin-left:4px;font-style:normal;white-space:nowrap}
 .scene .cnt{position:absolute;right:16px;top:16px;z-index:2;background:rgba(0,0,0,.35);color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
 .scene .cnt:empty{display:none}
 
@@ -198,9 +197,9 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
     <div class="t"><h1 id="greet">Hallo</h1><div class="d" id="date"></div>
       <div class="pills"><span class="pill" id="prog"></span><span class="pill" id="streak" hidden></span></div></div>
     </div>
-    <div class="sverse" id="verse"></div>
     <span class="cnt" id="photocap"></span>
   </div>
+  <div class="sverse" id="verse"></div>
   <div id="welcome" hidden>
     <div class="box"><p><b>Willkommen!</b> Kopiere den Daten-Code und tippe auf <b>Aus Zwischenablage einfügen</b>. Oder lege unter <b>Verwalten</b> selbst Medikamente an.</p>
     <textarea id="wcode" aria-label="Daten-Code" placeholder="Daten-Code einfügen"></textarea>
@@ -236,7 +235,7 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
   <h2 class="sec">Daten</h2>
   <div class="box"><p class="small">Mit dem Daten-Code richtest du die App auf einem weiteren Handy ein. Danach werden Änderungen und Abhaken zwischen den Handys abgeglichen. Der Code enthält auch den GitHub-Schlüssel, gib ihn also nur an Menschen, denen du vertraust.</p>
   <div class="row2"><button class="btn" id="dexp">Daten-Code kopieren</button><button class="btn" id="dimp">Daten-Code einfügen</button></div></div>
-  <p class="small" id="ver" style="text-align:center;margin-top:18px;user-select:none;-webkit-user-select:none">Version 6</p>
+  <p class="small" id="ver" style="text-align:center;margin-top:18px;user-select:none;-webkit-user-select:none">Version 7</p>
 </section>
 </main>
 
@@ -348,7 +347,7 @@ function renderHome(){
   $('date').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
   renderPhoto(day);
   const [vt,vr]=verseOfDay(day);
-  $('verse').innerHTML=`<p>„${esc(vt)}“</p><small>${esc(vr)}</small>`;
+  $('verse').innerHTML=`<p>„${esc(vt)}“<small>${esc(vr)}</small></p>`;
   $('welcome').hidden=!!(S.meds.length||S.appts.length);
 
   const items=todayItems(day),done=items.filter(i=>taken(day,i.k)).length;
