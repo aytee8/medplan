@@ -234,8 +234,8 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
   </div>
   <h2 class="sec">Daten</h2>
   <div class="box"><p class="small">Mit dem Daten-Code richtest du die App auf einem weiteren Handy ein. Danach werden Änderungen und Abhaken zwischen den Handys abgeglichen. Der Code enthält auch den GitHub-Schlüssel, gib ihn also nur an Menschen, denen du vertraust.</p>
-  <div class="row2"><button class="btn" id="dexp">Daten-Code kopieren</button><button class="btn" id="dimp">Daten-Code einfügen</button></div></div>
-  <p class="small" id="ver" style="text-align:center;margin-top:18px;user-select:none;-webkit-user-select:none">Version 7</p>
+  <div class="row2"><button class="btn" id="dexp">Daten-Code teilen</button><button class="btn" id="dimp">Daten-Code einfügen</button></div></div>
+  <p class="small" id="ver" style="text-align:center;margin-top:18px;user-select:none;-webkit-user-select:none">Version 8</p>
 </section>
 </main>
 
@@ -578,11 +578,15 @@ async function sendTest(){
 }
 
 /* ---------- Daten-Code ---------- */
-const toCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,...S,token:sync.token||undefined}))));
+const toCode=()=>{const{logs,...rest}=S;return btoa(unescape(encodeURIComponent(JSON.stringify({v:1,...rest,logs:{},token:sync.token||undefined}))))};
 function fromCode(c){
-  const d=JSON.parse(decodeURIComponent(escape(atob(c.replace(/\s+/g,'')))));
+  let raw=String(c||'').trim();const m=raw.match(/#import=([^\s]+)/);if(m)raw=decodeURIComponent(m[1]);
+  raw=raw.replace(/-/g,'+').replace(/_/g,'/').replace(/[^A-Za-z0-9+/=]/g,'');
+  const st=raw.indexOf('eyJ');if(st>0)raw=raw.slice(st);
+  raw=raw.replace(/=+$/,'');raw+='='.repeat((4-raw.length%4)%4);
+  let d;try{d=JSON.parse(decodeURIComponent(escape(atob(raw))))}catch(e){throw new Error(`Der Code ist unvollständig (${raw.length} Zeichen angekommen). Bitte noch einmal komplett kopieren.`)}
   if(!Array.isArray(d.meds))throw new Error('Ungültiger Code');
-  S={title:d.title||'Medikamente',plans:d.plans||DEF_PLANS,doctors:d.doctors||{},meds:d.meds,appts:d.appts||[],logs:d.logs||{},reminderTimes:d.reminderTimes||['11:00','22:00'],key:d.key||S.key||newKey(),u:d.u||1};
+  S={title:d.title||'Medikamente',plans:d.plans||DEF_PLANS,doctors:d.doctors||{},meds:d.meds,appts:d.appts||[],logs:d.logs||{},reminderTimes:d.reminderTimes||['11:00','22:00'],key:d.key||S.key||newKey(),u:d.u||1,photos:d.photos||[],thanks:d.thanks};
   sortMeds();if(d.token&&!sync.token)sync.token=d.token;sync.devSent=null;saveSync();save(false);render();
 }
 
@@ -680,12 +684,12 @@ $('ac').onclick=()=>$('adl').close();
 $('ax').onclick=()=>{if(aEd&&confirm('Diesen Termin löschen?')){S.appts=S.appts.filter(a=>a.id!==aEd);save();render()}$('adl').close()};
 $('af').onsubmit=e=>{e.preventDefault();const a={id:aEd||('a'+Date.now().toString(36)),plan:$('ag').value,kind:$('ak').value,date:$('adt').value,time:$('atm').value||null,note:$('an').value.trim()};
   const i=S.appts.findIndex(x=>x.id===a.id);if(i<0)S.appts.push(a);else S.appts[i]=a;save();render();$('adl').close()};
-$('wpaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();fromCode(t)}catch(e){alert('In der Zwischenablage ist kein gültiger Daten-Code. Kopiere ihn noch einmal komplett.')}};
-$('wimp').onclick=()=>{try{fromCode($('wcode').value)}catch(e){alert('Der Code ist ungültig oder unvollständig.')}};
+$('wpaste').onclick=async()=>{let t;try{t=await navigator.clipboard.readText()}catch(e){alert('Die Zwischenablage konnte nicht gelesen werden. Füge den Code stattdessen ins Feld ein und tippe auf Übernehmen.');return}try{fromCode(t)}catch(e){alert(e.message)}};
+$('wimp').onclick=()=>{try{fromCode($('wcode').value)}catch(e){alert(e.message||'Der Code ist ungültig oder unvollständig.')}};
 $('dimp').onclick=()=>{$('ccode').value='';$('cdl').showModal()};
 $('cc').onclick=()=>$('cdl').close();
-$('cf').onsubmit=e=>{e.preventDefault();try{fromCode($('ccode').value);$('cdl').close()}catch(x){alert('Der Code ist ungültig oder unvollständig.')}};
-$('dexp').onclick=async()=>{const c=toCode();try{await navigator.clipboard.writeText(c);alert('Daten-Code kopiert.')}catch(e){prompt('Daten-Code:',c)}};
+$('cf').onsubmit=e=>{e.preventDefault();try{fromCode($('ccode').value);$('cdl').close()}catch(x){alert(x.message||'Der Code ist ungültig oder unvollständig.')}};
+$('dexp').onclick=async()=>{const c=toCode();if(navigator.share){try{await navigator.share({text:c});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(c);alert('Daten-Code kopiert ('+c.length+' Zeichen).')}catch(e){prompt('Daten-Code:',c)}};
 $('thx').onchange=e=>{S.thanks=e.target.checked;save();render()};
 const savePrefs=()=>{try{localStorage.setItem(LSP,JSON.stringify(prefs))}catch(x){}};
 let verTaps=0,verT;
