@@ -127,8 +127,10 @@ async function main() {
   try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch {}
   const from = Math.max(state.lastRun || now - 20 * 6e4, now - MAX_LATE_MS);
   let sent = 0;
-  for (const d of devices) for (const ev of eventsBetween(d.plan, from, now)) { await send(d, ev); sent++; }
-  if (sent || !state.lastRun) fs.writeFileSync(stateFile, JSON.stringify({ lastRun: now }) + '\n');
+  // Bis zu 8 Minuten im Voraus senden, damit ein Lauf kurz vor der Uhrzeit pünktlich erinnert
+  const to = now + 8 * 6e4;
+  for (const d of devices) for (const ev of eventsBetween(d.plan, from, to)) { await send(d, ev); sent++; }
+  if (sent || !state.lastRun) fs.writeFileSync(stateFile, JSON.stringify({ lastRun: sent ? to : now }) + '\n');
   else console.log('Nichts fällig.');
 }
 

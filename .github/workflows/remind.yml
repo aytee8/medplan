@@ -2,6 +2,10 @@ name: Erinnerungen
 on:
   schedule:
     - cron: '*/15 * * * *'
+    # Zusätzliche Läufe kurz vor/nach 11:00 und 22:00 Uhr (Winter- und Sommerzeit),
+    # weil GitHub die 15-Minuten-Läufe oft auslässt.
+    - cron: '53,58 8,9,19,20 * * *'
+    - cron: '3,9 9,10,20,21 * * *'
   workflow_dispatch:
     inputs:
       mode:
