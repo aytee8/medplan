@@ -235,6 +235,7 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
   <h2 class="sec">Daten</h2>
   <div class="box"><p class="small">Mit dem Daten-Code richtest du die App auf einem weiteren Handy ein. Danach werden Änderungen und Abhaken zwischen den Handys abgeglichen. Der Code enthält auch den GitHub-Schlüssel, gib ihn also nur an Menschen, denen du vertraust.</p>
   <div class="row2"><button class="btn" id="dexp">Daten-Code kopieren</button><button class="btn" id="dimp">Daten-Code einfügen</button></div></div>
+  <p class="small" style="text-align:center;margin-top:18px">Version 5</p>
 </section>
 </main>
 
@@ -708,7 +709,9 @@ render();
 setInterval(renderNext,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();pushNow()}});
 pushNow();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(async reg=>{
+// Neue Version sofort übernehmen
+if(navigator.serviceWorker?.controller){let r=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!r){r=true;location.reload()}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async reg=>{
   try{const s=await reg.pushManager?.getSubscription();if(s&&JSON.stringify(s.toJSON())!==JSON.stringify(sync.sub)){sync.sub=s.toJSON();saveSync();renderRem();pushNow()}}catch(e){}
 });
 document.addEventListener('change',e=>{if(e.target.id==='rt0'||e.target.id==='rt1'){const v=[$('rt0').value,$('rt1').value].filter(Boolean).sort();if(v.length){S.reminderTimes=v;save()}}});
