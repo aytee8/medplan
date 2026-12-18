@@ -36,8 +36,8 @@ export const VERSES = [
   ['Siehe, ich habe dir geboten, dass du getrost und freudig seist. Denn der HERR, dein Gott, ist mit dir in allem, was du tun wirst.', 'Josua 1,9'],
   ['Wer unter dem Schirm des Höchsten sitzt und unter dem Schatten des Allmächtigen bleibt, der spricht zu dem HERRN: Meine Zuversicht und meine Burg.', 'Psalm 91,1–2'],
 ];
-// Jeden Tag ein anderer Vers, auf allen Handys derselbe.
+// Jeden Tag der nächste Vers, auf allen Handys derselbe.
+export const dayNumber = day => { const [y, m, d] = day.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
 export function verseOfDay(day) {
-  let h = 0; for (const c of day) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return VERSES[h % VERSES.length];
+  return VERSES[dayNumber(day) % VERSES.length];
 }
