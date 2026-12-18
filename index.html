@@ -57,6 +57,16 @@ h2.sec{font-size:15px;font-weight:700;color:var(--mute);text-transform:uppercase
 .plant .fl.on{animation:sway 4s ease-in-out infinite .6s}
 @keyframes sway{50%{transform:rotate(6deg)}}
 
+/* Bild des Tages */
+.photo{margin:0 0 16px;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);position:relative;background:var(--surface);aspect-ratio:4/3;cursor:pointer}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .4s}
+.photo img.fade{opacity:0}
+.photo figcaption{position:absolute;right:12px;bottom:10px;background:rgba(0,0,0,.35);color:#fff;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
+.photo figcaption:empty{display:none}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-bottom:8px}
+.thumbs div{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--bg)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:16px;line-height:1}
 /* Bibelvers */
 .verse{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 60 60%27%3E%3Cpath d=%27M50 58C50 36 40 20 18 10C30 28 34 42 50 58Z%27 fill=%27%23e0a93b%27 opacity=%27.13%27/%3E%3C/svg%3E") no-repeat right -6px bottom -10px/90px;border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .verse:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--gold)}
@@ -174,6 +184,7 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
     <textarea id="wcode" aria-label="Daten-Code" placeholder="Daten-Code einfügen"></textarea>
     <div class="row2" style="margin-top:8px"><button class="btn pri" id="wpaste">Aus Zwischenablage einfügen</button><button class="btn" id="wimp">Übernehmen</button></div></div>
   </div>
+  <figure class="photo" id="photo" hidden><img id="photoimg" alt="Bild des Tages"><figcaption id="photocap"></figcaption></figure>
   <div class="verse" id="verse"></div>
   <div id="today"></div>
   <h2 class="sec" id="apph">Nächste Termine</h2>
@@ -191,6 +202,11 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
   <h2 class="sec">Erinnerungen</h2>
   <div class="box" id="r1"></div>
   <div class="box" id="r2"></div>
+  <h2 class="sec">Bilder</h2>
+  <div class="box"><p class="small">Diese Bilder erscheinen oben auf der Startseite, jeden Tag ein anderes. Ein Tipp aufs Bild zeigt das nächste. Sie werden verschlüsselt gespeichert und nur mit euren Handys geteilt.</p>
+  <div class="thumbs" id="thumbs"></div>
+  <label class="btn pri" style="display:inline-flex;align-items:center;margin:6px 0 0;cursor:pointer">+ Bilder hinzufügen<input type="file" id="pin" accept="image/*" multiple hidden></label>
+  <p class="small" id="pstat" style="margin:8px 0 0"></p></div>
   <h2 class="sec">Einstellungen</h2>
   <div class="box">
     <label class="switch" style="margin:0;font-weight:400"><span>Ton beim Abhaken</span><input type="checkbox" id="snd" style="width:auto;min-height:0" switch></label>
@@ -308,6 +324,7 @@ function renderHome(){
   const who=person();
   $('greet').textContent=(h>=5&&h<11?'Guten Morgen':h>=18&&h<23?'Guten Abend':'Hallo')+(who?', '+who:'');
   $('date').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  renderPhoto(day);
   const [vt,vr]=verseOfDay(day);
   $('verse').innerHTML=`<p>„${esc(vt)}“</p><small>${esc(vr)}</small>`;
   $('welcome').hidden=!!(S.meds.length||S.appts.length);
@@ -377,6 +394,7 @@ function renderManage(){
   const day=ds(new Date()),D=docs();
   const list=S.appts.filter(a=>a.date>=day).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1);
   $('al').innerHTML=list.length?list.map(a=>{const d=pd(a.date);return`<div class="appt"><div class="cal"><b>${d.getDate()}</b><span>${d.toLocaleDateString('de-DE',{month:'short'}).replace('.','')}</span></div><div class="x"><b>${esc(a.kind)} bei ${esc(D[a.plan]||a.plan)}</b><small>${esc(d.toLocaleDateString('de-DE',{weekday:'long'}))}${d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''}${a.time?', '+esc(a.time)+' Uhr':''}</small>${a.note?`<small>${esc(a.note)}</small>`:''}</div><button class="btn" data-a="${esc(a.id)}">Ändern</button></div>`}).join(''):'<div class="box small">Kein Termin eingetragen.</div>';
+  renderThumbs();
   $('snd').checked=prefs.sound!==false;$('thx').checked=S.thanks!==false;
   renderRem();
 }
@@ -489,7 +507,7 @@ async function putFile(path,text,sha,msg){
   if(!r.ok)throw new Error(errText(r,await r.json().catch(()=>null)));
   return(await r.json()).content.sha;
 }
-const CONTENT=['title','plans','doctors','meds','appts','reminderTimes','thanks','u'];
+const CONTENT=['title','plans','doctors','meds','appts','reminderTimes','thanks','photos','u'];
 const pruneLogs=l=>{const lim=new Date();lim.setDate(lim.getDate()-60);const c=ds(lim);return Object.fromEntries(Object.entries(l).filter(([d])=>d>=c))};
 let pushTimer=null,pushing=false,again=false;
 function schedulePush(){if(!sync.token)return;clearTimeout(pushTimer);pushTimer=setTimeout(pushNow,2000)}
@@ -525,6 +543,7 @@ async function pushNow(){
       if(!sha)throw new Error('Gerät konnte nicht angemeldet werden');
       sync.devSha=sha;sync.devSent=want;
     }
+    await syncPhotos();
     sync.lastOk=Date.now();sync.lastErr=null;
   }catch(e){sync.lastErr=e.message==='Failed to fetch'||e.message==='Load failed'?'keine Internetverbindung':e.message}
   saveSync();pushing=false;renderRem();
@@ -543,6 +562,67 @@ function fromCode(c){
   if(!Array.isArray(d.meds))throw new Error('Ungültiger Code');
   S={title:d.title||'Medikamente',plans:d.plans||DEF_PLANS,doctors:d.doctors||{},meds:d.meds,appts:d.appts||[],logs:d.logs||{},reminderTimes:d.reminderTimes||['11:00','22:00'],key:d.key||S.key||newKey(),u:d.u||1};
   sortMeds();if(d.token&&!sync.token)sync.token=d.token;sync.devSent=null;saveSync();save(false);render();
+}
+
+/* ---------- Bilder (verschlüsselt, auf allen Handys) ---------- */
+const idb=new Promise((res,rej)=>{const r=indexedDB.open('medplan-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbDo=(mode,fn)=>idb.then(db=>new Promise((res,rej)=>{const tx=db.transaction('p',mode),st=tx.objectStore('p'),r=fn(st);tx.oncomplete=()=>res(r?.result);tx.onerror=()=>rej(tx.error)}));
+const pGet=id=>idbDo('readonly',st=>st.get(id)), pPut=(id,v)=>idbDo('readwrite',st=>st.put(v,id)), pDel=id=>idbDo('readwrite',st=>st.delete(id));
+const urls={};
+async function photoUrl(id){if(urls[id])return urls[id];const b=await pGet(id);if(!b)return null;return urls[id]=URL.createObjectURL(b)}
+function shrink(file,max=1100){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('Bild konnte nicht gelesen werden')),'image/jpeg',.82);URL.revokeObjectURL(img.src)};img.onerror=()=>rej(new Error('Bild konnte nicht gelesen werden'));img.src=URL.createObjectURL(file)})}
+const blobToB64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
+const b64ToBlob=(b,t='image/jpeg')=>new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:t});
+async function addPhotos(files){
+  const st=$('pstat');let n=0;
+  for(const f of files){
+    try{st.textContent=`Bild ${++n} von ${files.length} wird vorbereitet …`;
+      const blob=await shrink(f),id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      await pPut(id,blob);S.photos=[...(S.photos||[]),{id,added:Date.now()}];save();renderManage();
+    }catch(e){alert(e.message)}
+  }
+  st.textContent=sync.token?'Wird auf das andere Handy übertragen …':'';
+}
+async function delPhoto(id){
+  if(!confirm('Dieses Bild entfernen?'))return;
+  S.photos=(S.photos||[]).filter(p=>p.id!==id);save();render();
+  if(sync.token)try{const f=await getFile(`photos/${id}.enc`);if(f.sha)await api(`contents/photos/${id}.enc`,{method:'DELETE',body:JSON.stringify({message:'Bild entfernt',sha:f.sha,branch:CONFIG.dataBranch})})}catch(e){}
+  pDel(id);
+}
+// Hochladen, was online fehlt; herunterladen, was lokal fehlt.
+async function syncPhotos(){
+  const list=S.photos||[];sync.upPhotos??=[];
+  for(const p of list){
+    const local=await pGet(p.id);
+    if(local&&!sync.upPhotos.includes(p.id)){
+      const box=await lock(S.key,{type:local.type,b64:await blobToB64(local)});
+      const sha=await putFile(`photos/${p.id}.enc`,box,null,'Bild hinzugefügt');
+      sync.upPhotos.push(p.id);saveSync();
+    }else if(!local){
+      const f=await getFile(`photos/${p.id}.enc`);
+      if(f.text){const o=await unlock(S.key,f.text);await pPut(p.id,b64ToBlob(o.b64,o.type));sync.upPhotos.push(p.id);saveSync();render()}
+    }
+  }
+  if($('pstat'))$('pstat').textContent='';
+}
+let photoIdx=null;
+async function renderPhoto(day){
+  const list=S.photos||[];
+  if(!list.length){$('photo').hidden=true;return}
+  if(photoIdx===null){let h=0;for(const c of day)h=(h*31+c.charCodeAt(0))>>>0;photoIdx=h%list.length}
+  photoIdx%=list.length;
+  const u=await photoUrl(list[photoIdx].id);
+  if(!u){$('photo').hidden=true;return}
+  $('photo').hidden=false;
+  if($('photoimg').src!==u)$('photoimg').src=u;
+  $('photocap').textContent=list.length>1?`${photoIdx+1} / ${list.length}`:'';
+}
+$('photo').onclick=()=>{const l=S.photos||[];if(l.length<2)return;const im=$('photoimg');im.classList.add('fade');setTimeout(()=>{photoIdx=(photoIdx+1)%l.length;renderPhoto(ds(new Date())).then(()=>im.classList.remove('fade'))},250)};
+$('pin').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addPhotos(f)};
+async function renderThumbs(){
+  const l=S.photos||[];
+  const html=await Promise.all(l.map(async p=>{const u=await photoUrl(p.id);return`<div>${u?`<img src="${u}" alt="">`:''}<button data-pdel="${esc(p.id)}" aria-label="Bild entfernen">×</button></div>`}));
+  $('thumbs').innerHTML=html.join('');
 }
 
 /* ---------- Bearbeiten ---------- */
@@ -594,6 +674,7 @@ document.addEventListener('click',e=>{
   if(id==='tdel'){if(confirm('Schlüssel entfernen? Dann bekommt der Erinnerungsdienst keine Änderungen mehr.')){sync.token='';saveSync();renderRem()}return}
   if(id==='snow')return pushNow();
   if(id==='test')return sendTest();
+  const pd_=e.target.closest('[data-pdel]');if(pd_)return delPhoto(pd_.dataset.pdel);
   const t=e.target.closest('[data-k]');if(t)return toggle(t.dataset.k,t);
   const go=e.target.closest('[data-go]');if(go){const m=S.meds.find(x=>x.id===go.dataset.go);if(m){putMed({...m,paused:false,start:ds(new Date())});toast(m.name+' gestartet')}return}
   const ap=e.target.closest('[data-a]');if(ap){openA(S.appts.find(a=>a.id===ap.dataset.a));return}
