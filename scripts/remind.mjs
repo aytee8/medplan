@@ -34,15 +34,17 @@ export function eventsBetween(plan, from, to) {
   const out = [];
   const meds = plan.meds || [], logs = plan.logs || {}, docs = plan.doctors || {};
   for (let day = localDay(from); day <= localDay(to); day = addDays(day, 1)) {
-    // Erinnerungen nur zu festen Zeiten (z. B. 11:00 und 22:00). Jede Erinnerung nennt alle
-    // bis dahin fälligen, noch nicht abgehakten Einnahmen des Tages; die letzte nennt alle.
+    // Erinnerungen nur zu festen Zeiten (z. B. 11:00 und 22:00). Jede Einnahme wird genau einmal
+    // erinnert: zur ersten Erinnerungszeit, die nicht vor ihrer Uhrzeit liegt (spätere zur letzten).
+    // Morgens-Mittel tauchen abends also nicht noch einmal auf.
     const R = [...(plan.reminderTimes?.length ? plan.reminderTimes : ['11:00', '22:00'])].sort();
+    const slot = (t) => { const i = R.findIndex(r => t <= r); return i < 0 ? R.length - 1 : i; };
     R.forEach((r, i) => {
       const at = localToUtc(day, r);
       if (at <= from || at > to) return;
       const open = [];
       for (const m of meds) if (due(m, day)) for (const t of m.times)
-        if ((i === R.length - 1 || t <= r) && !isTaken(logs[day]?.[key(m, t)])) open.push(m.name + (m.dose ? ` (${m.dose})` : ''));
+        if (slot(t) === i && !isTaken(logs[day]?.[key(m, t)])) open.push(m.name + (m.dose ? ` (${m.dose})` : ''));
       if (open.length) out.push({ at, tag: `med-${day}-${r}`, title: `${r} Uhr: Medikamente`, body: [...new Set(open)].join(', ') });
     });
     for (const a of plan.appts || []) {
